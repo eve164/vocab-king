@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>我是單字王</title>
+<style>
+  :root { --ink:#1d2127; --muted:#6b7280; --line:#e5e7eb; --acc:#2a5db0; --soft:#eaf1fb; --bg:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e7e9ec; --muted:#939aa6; --line:#2d323a; --acc:#8fb2ea; --soft:#1d2635; --bg:#181b20; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.7 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:20px 16px 80px; }
+  h1 { font-size:24px; margin:8px 0 16px; }
+  h3 { margin:0 0 10px; font-size:16px; }
+  input, textarea, select { font:inherit; color:inherit; background:var(--bg); padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:100%; }
+  button { font:inherit; color:inherit; background:var(--bg); padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  button.pri, .tabs button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  @media (prefers-color-scheme: dark) { button.pri, .tabs button.on { color:#101318; } }
+  .card { border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .cols { display:grid; grid-template-columns:240px 1fr; gap:16px; align-items:start; }
+  @media (max-width:700px) { .cols { grid-template-columns:1fr; } }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; }
+  .row.sel { background:var(--soft); }
+  .row a { color:inherit; text-decoration:none; flex:1; }
+  .add { display:flex; gap:8px; margin-top:10px; }
+  .add input, .add select { flex:1; min-width:0; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .muted, small { color:var(--muted); }
+  .w { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .w b { min-width:7em; } .w span { color:var(--muted); }
+  .q { border-bottom:1px solid var(--line); padding:14px 0; }
+  .ok { color:#26704a; } .ng { color:#c0392b; }
+  .blank { width:10em; display:inline-block; margin:8px 8px 0 0; }
+  label.ck { display:flex; gap:8px; align-items:center; padding:4px 0; }
+  label.ck input { width:auto; }
+  code { background:var(--soft); padding:1px 6px; border-radius:5px; }
+
+  .prog { height:6px; background:var(--line); border-radius:99px; overflow:hidden; margin:10px 0 12px; }
+  .prog > i { display:block; height:100%; background:var(--acc); transition:width .2s; }
+  .qnav { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .qdot { min-width:34px; height:34px; padding:0 8px; font-size:14px; border-radius:8px; }
+  .qdot.done { background:var(--soft); border-color:var(--acc); }
+  .qdot.cur { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:700; }
+  @media (prefers-color-scheme: dark) { .qdot.cur { color:#101318; } }
+  .qstage { padding:12px 0 18px; }
+  .qprompt { font-size:21px; font-weight:600; line-height:1.6; margin:10px 0 6px; }
+  .qword { font-size:34px; font-weight:700; letter-spacing:.5px; margin:10px 0 4px; }
+  .qzh { font-size:17px; color:var(--muted); margin-bottom:14px; }
+  .qstage input.a { font-size:18px; padding:10px 12px; }
+  .badge { display:inline-block; font-size:13px; padding:2px 8px; border-radius:99px; background:var(--soft); color:var(--acc); margin-left:6px; }
+  .ttsbar { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 14px; }
+  .qfoot { display:flex; justify-content:space-between; align-items:center; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
+
+  .rec-wrap { margin-top:12px; }
+  .rec-btn { font-size:18px; padding:12px 20px; border-radius:12px; width:100%; max-width:320px; font-weight:600; }
+  .rec-btn.live { background:#c0392b; border-color:#c0392b; color:#fff; animation:pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.68; } }
+  .rec-box { margin-top:12px; padding:12px 14px; border-radius:10px; background:var(--soft); font-size:15px; }
+  .rec-box.err { background:rgba(192,57,43,.1); color:#c0392b; }
+  .rec-box.okbox { background:rgba(38,112,74,.12); color:#26704a; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== 把這裡換成你的 GAS 網頁應用程式網址（結尾 /exec） ===== */
+const GAS_API_URL = 'https://script.google.com/a/macros/smjh.tp.edu.tw/s/AKfycbx2CPDwFc2qGrsck58E3m-07AlbjEvtsWd-uasW840N_05-bOWD27bFsx616BUo2jR2SA/exec';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const byNo = (a, b) => (Number(a.no) > 0 ? Number(a.no) : 1e9) - (Number(b.no) > 0 ? Number(b.no) : 1e9);
+const IA = 'autocomplete="off" autocapitalize="off" spellcheck="false"';
+const MODE_TXT = { spell: '看中文拼字', sentence: '句子填空', mixed: '混合', speak: '口試（唸出單字）' };
+const modeOpts = () => '<option value="spell">看中文拼字</option><option value="sentence">句子填空</option><option value="mixed">混合</option><option value="speak">口試（唸出單字）</option>';
+const passBadge = p => p === true ? '✅ 過關' : p === false ? '❌ 未過關' : '';
+
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const NUM_WORD = {
+  '0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine',
+  '10':'ten','11':'eleven','12':'twelve','13':'thirteen','14':'fourteen','15':'fifteen','16':'sixteen',
+  '17':'seventeen','18':'eighteen','19':'nineteen','20':'twenty','30':'thirty','40':'forty','50':'fifty',
+  '60':'sixty','70':'seventy','80':'eighty','90':'ninety','100':'hundred',
+  '1st':'first','2nd':'second','3rd':'third','4th':'fourth','5th':'fifth'
+};
+function normSpeak(s) {
+  return String(s || '')
+    .replace(/[\u2018\u2019\u02BC\uFF07`]/g, "'")
+    .replace(/[\u2010-\u2014\uFF0D_-]/g, ' ')
+    .replace(/[\uFF01-\uFF5E]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248))
+    .toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').trim().split(/\s+/).filter(Boolean)
+    .map(w => NUM_WORD[w] || w).join(' ');
+}
+function speakMatched(targetEn, val) {
+  if (!val) return '';
+  const target = normSpeak(targetEn);
+  const alts = Array.isArray(val.alts) ? val.alts.slice() : [];
+  if (val.text && !alts.includes(val.text)) alts.unshift(val.text);
+  return alts.find(x => normSpeak(x) === target) || '';
+}
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const S = { token: store.get('wk_t'), role: store.get('wk_r'), inQuiz: false, submitting: false, rec: null, recOn: false, recErr: '' };
+
+window.addEventListener('beforeunload', e => {
+  if (S.inQuiz) { e.preventDefault(); e.returnValue = ''; }
+});
+
+function stopSpeak() {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+function stopRec() {
+  if (S.rec) {
+    try { S.rec.onresult = S.rec.onerror = S.rec.onend = null; S.rec.abort(); } catch (e) {}
+    S.rec = null;
+  }
+  S.recOn = false;
+}
+function speakText(text, rate) {
+  if (!text) return;
+  if (!('speechSynthesis' in window)) return alert('目前瀏覽器不支援語音發音');
+  stopRec();
+  const u = new SpeechSynthesisUtterance(String(text));
+  u.lang = 'en-US';
+  u.rate = rate || 1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+/* 同時相容 GAS 內嵌與外部網頁（GitHub Pages）呼叫 */
+async function call(fn, ...a) {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    return new Promise((ok, no) => google.script.run
+      .withSuccessHandler(ok)
+      .withFailureHandler(e => no(new Error(String(e.message || e).replace(/^Error:\s*/, ''))))
+      .api(fn, ...a));
+  }
+  if (!GAS_API_URL || !/^https:\/\/script\.google\.com\//.test(GAS_API_URL)) {
+    throw new Error('請先在 index.html 最上方填入正確的 GAS_API_URL');
+  }
+  let res;
+  try {
+    res = await fetch(GAS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: a }),
+      redirect: 'follow'
+    });
+  } catch (err) {
+    throw new Error('無法連線到後端：請確認 GAS 已貼上 doPost、已發布「建立新版本」，且「誰可以存取」已設為「所有人」。');
+  }
+  const txt = await res.text();
+  let json;
+  try { json = JSON.parse(txt); }
+  catch (e) { throw new Error('後端回應格式異常：請確認 GAS 部署權限已設為「所有人」（不是僅限校內網域）。'); }
+  if (!json.ok) throw new Error(json.error || '發生錯誤');
+  return json.data;
+}
+
+async function act(fn, ...a) { try { return await call(fn, ...a); } catch (e) { alert(e.message); } }
+function show(html) { $('#app').innerHTML = '<div class="wrap">' + html + '</div>'; }
+function save(t, r) { S.token = t; S.role = r; store.set('wk_t', t); store.set('wk_r', r); }
+function logout() {
+  if (S.inQuiz && !confirm('正在作答中，登出會清空目前填寫的答案，確定要登出嗎？')) return;
+  stopSpeak(); stopRec();
+  S.inQuiz = false; S.submitting = false;
+  S.token = S.role = null; store.del('wk_t'); store.del('wk_r');
+  viewLogin();
+}
+
+async function boot() {
+  if (S.token) {
+    try { S.role === 'teacher' ? await loadTeacher() : await loadStudent(); return; }
+    catch (e) { S.token = S.role = null; store.del('wk_t'); store.del('wk_r'); }
+  }
+  viewLogin();
+}
+
+/* ================= 登入 ================= */
+function viewLogin() {
+  show(`<h1>我是單字王</h1>
+    <div class="card"><h3>學生登入</h3>
+      <input id="pin" inputmode="numeric" autocomplete="off" placeholder="輸入老師給你的密碼">
+      <div class="add"><button class="pri" onclick="studentLogin()">登入</button></div></div>
+    <p><a href="#" class="muted" onclick="viewTeacherLogin();return false">老師登入</a></p>`);
+  $('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') studentLogin(); });
+}
+async function studentLogin() {
+  const r = await act('studentLogin', $('#pin').value); if (r === undefined) return;
+  save(r.token, 'student'); await loadStudent();
+}
+async function viewTeacherLogin() {
+  const b = await act('bootstrap'); if (b === undefined) return;
+  if (!b.teacherSet) {
+    show(`<h1>第一次設定</h1><div class="card"><h3>設定老師密碼（至少 8 個字）</h3>
+      <input id="p1" type="password" placeholder="老師密碼">
+      <div class="add"><input id="p2" type="password" placeholder="再輸入一次"></div>
+      <div class="add"><button class="pri" onclick="teacherSetup()">完成設定</button> <button onclick="viewLogin()">返回</button></div></div>`);
+  } else {
+    show(`<h1>老師登入</h1><div class="card"><input id="p1" type="password" placeholder="老師密碼">
+      <div class="add"><button class="pri" onclick="teacherLogin()">登入</button> <button onclick="viewLogin()">返回</button></div></div>`);
+    $('#p1').addEventListener('keydown', e => { if (e.key === 'Enter') teacherLogin(); });
+  }
+}
+async function teacherSetup() {
+  if ($('#p1').value !== $('#p2').value) return alert('兩次輸入的密碼不一樣');
+  const r = await act('teacherSetup', $('#p1').value); if (r === undefined) return;
+  save(r.token, 'teacher'); await loadTeacher();
+}
+async function teacherLogin() {
+  const r = await act('teacherLogin', $('#p1').value); if (r === undefined) return;
+  save(r.token, 'teacher'); await loadTeacher();
+}
+
+/* ================= 學生端 ================= */
+async function loadStudent() {
+  S.sd = await call('S_data', S.token);
+  S.su = S.sd.units[0] ? S.sd.units[0].id : null; S.q = '';
+  S.inQuiz = false;
+  renderStudent();
+}
+function stab(t) {
+  if (S.inQuiz && !confirm('正在作答中，切換分頁會清空目前填寫的答案，確定要離開嗎？')) return;
+  stopSpeak(); stopRec();
+  S.inQuiz = false;
+  S.stab = t;
+  renderStudent();
+}
+function renderStudent() {
+  const d = S.sd, tab = S.stab || 'learn';
+  const tabs = [['learn', '背單字'], ['exam', '出題考試'], ['rec', '我的紀錄']];
+  show(`<div class="top"><h1>${esc(d.name)}</h1><button onclick="logout()">登出</button></div>
+    <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="stab('${t[0]}')">${t[1]}</button>`).join('')}</div>
+    <div id="sv"></div>`);
+  ({ learn: viewLearn, exam: viewExam, rec: viewRec })[tab]();
+}
+function viewLearn() {
+  const d = S.sd;
+  $('#sv').innerHTML = `<div class="tabs">${d.units.map(x => `<button class="${x.id === S.su ? 'on' : ''}" onclick="S.su='${x.id}';renderStudent()">${esc(x.name)}</button>`).join('') || '<span class="muted">老師還沒有開放單元</span>'}</div>
+    <input id="q" placeholder="搜尋單字、中文或編號" value="${esc(S.q || '')}" oninput="S.q=this.value;renderWords()"><div id="wl"></div>`;
+  renderWords();
+}
+function renderWords() {
+  const u = S.sd.units.find(x => x.id === S.su), q = (S.q || '').toLowerCase();
+  const list = u ? u.words.slice().sort(byNo) : [];
+  S.cur = list.filter(w => !q || w.en.toLowerCase().includes(q) || w.zh.includes(q) || String(w.no) === q);
+  $('#wl').innerHTML = S.cur.map((w, i) =>
+    `<div class="w"><button onclick="say(${i})" aria-label="發音">🔊</button><small class="muted" style="min-width:2em">${w.no || ''}</small><b>${esc(w.en)}</b><span>${esc(w.zh)}</span></div>`).join('');
+}
+function say(i) { if (S.cur && S.cur[i]) speakText(S.cur[i].en, 1); }
+
+async function viewExam() {
+  $('#sv').innerHTML = '<p class="muted">載入中…</p>';
+  const [p, ss] = await Promise.all([act('S_pool', S.token), act('S_sessions', S.token)]);
+  if (!p || !ss) return;
+  S.pool = p;
+  $('#sv').innerHTML = `
+    <div class="card"><div class="top"><h3>進行中的考試</h3><button onclick="viewExam()">重新整理</button></div>
+      ${ss.map(x => `<div class="row"><span><b>${esc(x.name)}</b><br><small>${x.count} 個單字・${MODE_TXT[x.mode] || ''}</small></span>
+        ${x.canTake ? `<button class="pri" onclick="startSession('${x.id}')">${x.done ? '再考一次' : '開始考試'}</button>` : '<span class="ok">✅ 已完成</span>'}</div>`).join('')
+        || '<span class="muted">目前沒有進行中的考試。老師開始考試後，按「重新整理」就會出現。</span>'}
+      ${p.review.length ? `<p class="muted">你有 ${p.review.length} 個複習字，考試時會自動加考。</p>` : ''}</div>
+    <div class="card"><h3>隨機練習（不記成績）</h3>
+      ${p.units.map(u => `<label class="ck"><input type="checkbox" class="pu" value="${u.id}"> ${esc(u.name)}（${u.words.length}）</label>`).join('') || '<span class="muted">老師還沒有開放單元</span>'}
+      <div class="add"><select id="pc"><option value="5">5 題</option><option value="10">10 題</option></select><select id="pm">${modeOpts()}</select></div>
+      <div class="add"><button class="pri" onclick="startPractice()">開始練習</button></div></div>
+    <div class="card"><h3>補考或個別加考</h3><p class="muted">需要老師輸入出題密碼，會記錄成績。</p>
+      <div class="add"><button onclick="formalEntry()">手動選字</button></div></div>`;
+}
+async function startSession(id) {
+  const r = await act('S_sessionStart', S.token, id); if (!r) return;
+  runQuiz({ qs: r.qs, kind: 'session', sid: id, title: r.title, mode: r.mode });
+}
+async function startPractice() {
+  const ids = [...document.querySelectorAll('.pu:checked')].map(c => c.value);
+  if (!ids.length) return alert('請先勾選單元');
+  const mode = $('#pm').value;
+  const r = await act('S_practice', S.token, { unitIds: ids, count: Number($('#pc').value), mode: mode });
+  if (r) runQuiz({ qs: r.qs, kind: 'practice', mode: mode });
+}
+function formalEntry() { S.pool.unlocked ? pickView() : unlockView(pickView); }
+function unlockView(next) {
+  $('#sv').innerHTML = `<div class="card"><h3>請老師輸入出題密碼</h3>
+    <input id="ep" type="password" inputmode="numeric" autocomplete="off">
+    <div class="add"><button class="pri" id="eok">確認</button> <button onclick="renderStudent()">取消</button></div></div>`;
+  $('#eok').onclick = async () => {
+    const r = await act('S_unlock', S.token, $('#ep').value);
+    if (r !== undefined) { S.pool.unlocked = true; next(); }
+  };
+}
+function pickView() {
+  const p = S.pool;
+  $('#sv').innerHTML = `<div class="card"><h3>選擇要考的單字</h3>
+    ${p.units.map(u => `<div style="margin-bottom:14px"><div class="top"><b>${esc(u.name)}</b><button onclick="selUnit('${u.id}')">整課全選</button></div>
+      ${u.words.slice().sort(byNo).map(w => `<label class="ck"><input type="checkbox" class="fw u-${u.id}" value="${w.id}"> <small class="muted">${w.no || ''}</small> ${esc(w.en)} <small>${esc(w.zh)}</small></label>`).join('')}</div>`).join('')}
+    <div class="add"><select id="fm">${modeOpts()}</select></div>
+    <p class="muted">你目前的複習字（${p.review.length} 個）會自動加考，排在最後，不計入過關。</p>
+    <div class="add"><button class="pri" onclick="startFormal()">開始考試</button> <button onclick="renderStudent()">取消</button></div></div>`;
+}
+function selUnit(id) { document.querySelectorAll('.u-' + id).forEach(c => c.checked = true); }
+async function startFormal() {
+  const ids = [...document.querySelectorAll('.fw:checked')].map(c => c.value);
+  if (!ids.length) return alert('請先勾選要考的單字');
+  const mode = $('#fm').value;
+  const r = await act('S_formalStart', S.token, ids, mode);
+  if (r) runQuiz({ qs: r.qs, kind: 'formal', mode: mode });
+}
+
+/* ----- 單題測驗、發音與口試錄音 ----- */
+function runQuiz(c) {
+  stopSpeak(); stopRec();
+  c.idx = 0;
+  c.vals = c.qs.map(q => q.type === 'sentence' ? Array(q.n).fill('') : (q.type === 'speak' ? { text: '', alts: [] } : ''));
+  S.quiz = c;
+  S.inQuiz = true;
+  S.submitting = false;
+  S.recErr = '';
+  renderQuizPage();
+}
+function isAnswered(q, v) {
+  if (q.type === 'sentence') return Array.isArray(v) && v.every(x => String(x || '').trim() !== '');
+  if (q.type === 'speak') return !!(v && String(v.text || '').trim());
+  return String(v || '').trim() !== '';
+}
+function saveCurAns() {
+  const c = S.quiz;
+  if (!c) return;
+  const q = c.qs[c.idx];
+  if (q.type === 'speak') return;
+  const inputs = [...document.querySelectorAll('#sv .a')];
+  if (!inputs.length) return;
+  c.vals[c.idx] = q.type === 'sentence' ? inputs.map(x => x.value) : (inputs[0].value || '');
+}
+function quizGo(nextIdx) {
+  if (S.submitting) return;
+  const c = S.quiz;
+  if (nextIdx < 0 || nextIdx >= c.qs.length) return;
+  saveCurAns();
+  stopSpeak(); stopRec();
+  S.recErr = '';
+  c.idx = nextIdx;
+  renderQuizPage();
+}
+function sayQuiz(rate) {
+  const c = S.quiz;
+  if (!c) return;
+  const q = c.qs[c.idx];
+  if (q && q.tts) speakText(q.tts, rate || 1);
+}
+
+function renderSpeakStatus(interim) {
+  const box = $('#recBox'), btn = $('#recBtn');
+  const c = S.quiz;
+  if (!c || !box || !btn) return;
+  const q = c.qs[c.idx], v = c.vals[c.idx];
+  const hit = speakMatched(q.en, v);
+
+  if (!SpeechRec) {
+    btn.disabled = true;
+    btn.className = 'rec-btn';
+    btn.textContent = '此瀏覽器不支援語音辨識';
+    box.className = 'rec-box err';
+    box.innerHTML = '請改用 <b>Chrome</b>、<b>Edge</b> 或 <b>iPad／iPhone Safari</b> 開啟本網站進行口試。';
+    return;
+  }
+
+  btn.disabled = false;
+  if (S.recOn) {
+    btn.className = 'rec-btn live';
+    btn.textContent = '⏹️ 停止錄音（正在聆聽…）';
+    box.className = 'rec-box';
+    box.innerHTML = interim ? `🔴 正在聆聽… 聽到：<b>${esc(interim)}</b>` : '🔴 正在聆聽… 請靠近麥克風，清楚唸出上方單字';
+    return;
+  }
+
+  btn.className = 'rec-btn pri';
+  btn.textContent = (v && v.text) ? '🎙️ 重新錄音' : '🎙️ 開始錄音唸出單字';
+
+  if (S.recErr) {
+    box.className = 'rec-box err';
+    box.innerHTML = esc(S.recErr);
+    return;
+  }
+  if (hit) {
+    box.className = 'rec-box okbox';
+    box.innerHTML = `✅ 發音正確！系統聽到：<b>${esc(hit)}</b>`;
+  } else if (v && v.text) {
+    box.className = 'rec-box';
+    box.innerHTML = `系統聽到：<b>${esc(v.text)}</b>（發音尚未符合，可按「重新錄音」再試一次，或直接按下一題）`;
+  } else {
+    box.className = 'rec-box';
+    box.innerHTML = '按下上方錄音鍵，清楚唸出單字的英文發音。';
+  }
+}
+
+function toggleRec() {
+  if (S.submitting || !SpeechRec) return;
+  if (S.recOn) {
+    try { S.rec.stop(); } catch (e) { stopRec(); renderSpeakStatus(''); }
+    return;
+  }
+  stopSpeak(); stopRec();
+  S.recErr = '';
+
+  const c = S.quiz, idx = c.idx, q = c.qs[idx];
+  const rec = new SpeechRec();
+  rec.lang = 'en-US';
+  rec.interimResults = true;
+  rec.maxAlternatives = 5;
+  rec.continuous = false;
+
+  let lastInterim = '';
+  let gotFinal = false;
+
+  rec.onresult = e => {
+    const alts = [];
+    let interim = '';
+    if (e.results.length === 1 && e.results[0].isFinal) {
+      gotFinal = true;
+      for (let k = 0; k < e.results[0].length; k++) {
+        const tr = e.results[0][k].transcript.trim();
+        if (tr && !alts.includes(tr)) alts.push(tr);
+      }
+    } else {
+      let fin = '';
+      for (let k = 0; k < e.results.length; k++) {
+        const tr = e.results[k][0].transcript.trim();
+        if (e.results[k].isFinal) { gotFinal = true; fin += (fin ? ' ' : '') + tr; }
+        else interim += (interim ? ' ' : '') + tr;
+      }
+      if (fin) alts.push(fin);
+    }
+    if (interim) lastInterim = interim;
+
+    if (gotFinal && alts.length) {
+      const hit = alts.find(x => normSpeak(x) === normSpeak(q.en));
+      c.vals[idx] = { text: hit || alts[0], alts: alts };
+      updateAnsweredCount();
+    }
+    renderSpeakStatus(interim);
+  };
+
+  rec.onerror = e => {
+    const code = e && e.error ? e.error : '';
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      S.recErr = '麥克風權限被封鎖：請點網址列左側的網站設定圖示，將麥克風改為「允許」後重新整理。';
+    } else if (code === 'no-speech') {
+      S.recErr = '沒有偵測到聲音，請靠近麥克風再按一次錄音。';
+    } else if (code === 'audio-capture') {
+      S.recErr = '找不到可用的麥克風，請確認裝置已接上麥克風。';
+    } else if (code === 'network') {
+      S.recErr = '語音辨識需要穩定的網路連線，請稍後再試。';
+    } else if (code && code !== 'aborted') {
+      S.recErr = '錄音發生錯誤（' + code + '），請再試一次。';
+    }
+    S.recOn = false;
+    renderSpeakStatus('');
+  };
+
+  rec.onend = () => {
+    if (!gotFinal && lastInterim && S.quiz === c && c.idx === idx) {
+      const hit = normSpeak(lastInterim) === normSpeak(q.en) ? lastInterim : '';
+      c.vals[idx] = { text: hit || lastInterim, alts: [lastInterim] };
+      updateAnsweredCount();
+    }
+    S.recOn = false;
+    S.rec = null;
+    renderSpeakStatus('');
+  };
+
+  S.rec = rec;
+  S.recOn = true;
+  renderSpeakStatus('');
+  try {
+    rec.start();
+  } catch (err) {
+    S.recOn = false;
+    S.recErr = '無法啟動麥克風：' + (err.message || err);
+    renderSpeakStatus('');
+  }
+}
+
+function updateAnsweredCount() {
+  const c = S.quiz;
+  if (!c) return;
+  const cnt = c.qs.filter((item, idx) => isAnswered(item, c.vals[idx])).length;
+  const el = $('#ansCnt');
+  if (el) el.textContent = `第 ${c.idx + 1} / ${c.qs.length} 題（已寫 ${cnt} 題）`;
+}
+
+function renderQuizPage() {
+  const c = S.quiz, i = c.idx, n = c.qs.length, q = c.qs[i], val = c.vals[i];
+  const title = c.title || (c.kind === 'formal' ? '正式測驗' : '隨機練習');
+  const answeredCnt = c.qs.filter((item, idx) => isAnswered(item, c.vals[idx])).length;
+  const pct = Math.round(((i + 1) / n) * 100);
+  const isLast = i === n - 1;
+  const showTts = q.tts && (q.type !== 'speak' || c.kind === 'practice');
+
+  let body = '';
+  if (q.type === 'speak') {
+    body = `<div class="qword">${esc(q.en)}</div>
+      <div class="qzh">${esc(q.zh)}</div>
+      <div class="rec-wrap">
+        <button type="button" id="recBtn" class="rec-btn pri" onclick="toggleRec()">🎙️ 開始錄音唸出單字</button>
+        <div id="recBox" class="rec-box"></div>
+      </div>`;
+  } else if (q.type === 'sentence') {
+    body = `<div class="qprompt">${esc(q.en)}</div>
+      <div class="qzh">${esc(q.zh)}</div>
+      <div>${Array.from({ length: q.n }, (_, k) =>
+        `<input class="blank a" value="${esc((val && val[k]) || '')}" placeholder="空格 ${k + 1}" ${IA}>`).join('')}</div>`;
+  } else {
+    body = `<div class="qprompt">${esc(q.zh)}</div>
+      <input class="a" value="${esc(val || '')}" placeholder="請輸入英文單字" ${IA}>`;
+  }
+
+  $('#sv').innerHTML = `<div class="card">
+    <div class="top">
+      <h3>${esc(title)}</h3>
+      <small id="ansCnt">第 ${i + 1} / ${n} 題（已寫 ${answeredCnt} 題）</small>
+    </div>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="qnav">
+      ${c.qs.map((item, idx) => {
+        const cls = idx === i ? 'qdot cur' : (isAnswered(item, c.vals[idx]) ? 'qdot done' : 'qdot');
+        return `<button class="${cls}" onclick="quizGo(${idx})">${idx + 1}</button>`;
+      }).join('')}
+    </div>
+    <div class="qstage">
+      <div class="muted">第 ${i + 1} 題${q.type === 'speak' ? '<span class="badge">口試</span>' : ''}${q.review ? '<span class="badge">複習字</span>' : ''}</div>
+      ${showTts ? `<div class="ttsbar">
+        <button type="button" onclick="sayQuiz(1)">🔊 ${q.type === 'sentence' ? '唸句子' : '唸單字'}</button>
+        <button type="button" onclick="sayQuiz(0.72)">🐢 慢速</button>
+      </div>` : ''}
+      ${body}
+    </div>
+    <div class="qfoot">
+      <button onclick="quizGo(${i - 1})" ${i === 0 ? 'disabled' : ''}>← 上一題</button>
+      ${isLast
+        ? `<button class="pri" id="subBtn" onclick="submitQuiz()">送出交卷</button>`
+        : `<button class="pri" onclick="quizGo(${i + 1})">下一題 →</button>`}
+    </div>
+  </div>`;
+
+  if (q.type === 'speak') {
+    renderSpeakStatus('');
+    return;
+  }
+
+  const inputs = [...document.querySelectorAll('#sv .a')];
+  if (inputs[0]) inputs[0].focus();
+  inputs.forEach((el, idx) => {
+    el.addEventListener('input', () => {
+      saveCurAns();
+      updateAnsweredCount();
+      const dot = document.querySelectorAll('#sv .qdot')[i];
+      if (dot && !dot.classList.contains('cur')) dot.classList.toggle('done', isAnswered(q, c.vals[i]));
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (inputs[idx + 1]) inputs[idx + 1].focus();
+        else if (!isLast) quizGo(i + 1);
+        else { const sb = $('#subBtn'); if (sb) sb.focus(); }
+      }
+    });
+  });
+}
+
+function collect() {
+  saveCurAns();
+  const c = S.quiz;
+  return c.qs.map((q, i) => {
+    if (q.type === 'speak') {
+      const v = c.vals[i] || { text: '', alts: [] };
+      return { wid: q.wid, sid: '', type: 'speak', review: !!q.review, given: v.text || '', alts: v.alts || [] };
+    }
+    return {
+      wid: q.wid, sid: q.sid || '', type: q.type, review: !!q.review,
+      given: q.type === 'sentence' ? (c.vals[i] || Array(q.n).fill('')) : (c.vals[i] || '')
+    };
+  });
+}
+
+async function submitQuiz() {
+  if (S.submitting) return;
+  stopSpeak(); stopRec();
+  const c = S.quiz, answers = collect();
+  const emptyNums = answers
+    .map((a, i) => (Array.isArray(a.given) ? a.given.some(x => !x.trim()) : !String(a.given || '').trim()) ? (i + 1) : 0)
+    .filter(Boolean);
+  if (emptyNums.length > 0) {
+    const showNums = emptyNums.slice(0, 10).join('、') + (emptyNums.length > 10 ? '…' : '');
+    if (!confirm(`還有第 ${showNums} 題尚未完成（共 ${emptyNums.length} 題），確定要直接交卷嗎？`)) return;
+  }
+
+  S.answers = answers;
+  S.submitting = true;
+  const btn = $('#subBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '批改送出中…'; }
+
+  const restore = () => {
+    S.submitting = false;
+    if (btn) { btn.disabled = false; btn.textContent = '送出交卷'; }
+  };
+
+  if (c.kind === 'practice') {
+    const r = await act('S_gradePractice', S.token, answers);
+    if (r) showResult(r, false); else restore();
+    return;
+  }
+  if (c.kind === 'session') {
+    try { showResult(await call('S_sessionSubmit', S.token, c.sid, answers), true); }
+    catch (e) { restore(); alert(e.message + '\n答案還在畫面上，請再按一次送出。'); }
+    return;
+  }
+  try { showResult(await call('S_formalSubmit', S.token, answers, c.mode), true); }
+  catch (e) {
+    restore();
+    if (/出題密碼/.test(e.message)) retryUnlock();
+    else alert(e.message + '\n答案還在畫面上，請再按一次送出。');
+  }
+}
+function retryUnlock() {
+  $('#sv').innerHTML = `<div class="card"><h3>出題密碼已失效，請老師再輸入一次</h3><p class="muted">你的答案還在，輸入後會自動送出。</p>
+    <input id="ep" type="password" inputmode="numeric" autocomplete="off">
+    <div class="add"><button class="pri" id="eok">確認並送出</button></div></div>`;
+  $('#eok').onclick = async () => {
+    const btn = $('#eok');
+    btn.disabled = true; btn.textContent = '送出中…';
+    const u = await act('S_unlock', S.token, $('#ep').value);
+    if (u === undefined) { btn.disabled = false; btn.textContent = '確認並送出'; return; }
+    const r = await act('S_formalSubmit', S.token, S.answers, S.quiz.mode);
+    if (r) showResult(r, true);
+    else { btn.disabled = false; btn.textContent = '確認並送出'; }
+  };
+}
+function sayRes(i) { if (S.lastRes && S.lastRes[i]) speakText(S.lastRes[i].tts || S.lastRes[i].correct, 1); }
+function showResult(r, formal) {
+  stopRec();
+  S.inQuiz = false;
+  S.submitting = false;
+  S.lastRes = r.results;
+  const okN = r.results.filter(x => x.ok).length;
+  const head = formal
+    ? `新題 ${r.newTotal} 題，錯 ${r.newWrong} 題` + (r.passed === true ? ' ✅ 過關' : r.passed === false ? ' ❌ 未過關，可以再考' : '')
+    : `答對 ${okN} / ${r.results.length}`;
+  $('#sv').innerHTML = `<div class="card"><h3>${head}</h3>
+    ${r.results.map((x, i) => `<div class="q">
+      <div class="top">
+        <div class="${x.ok ? 'ok' : 'ng'}">${x.ok ? '✅' : '❌'} ${i + 1}.${x.review ? ' 複習字' : ''} ${esc(x.prompt)}</div>
+        ${(x.tts || x.correct) ? `<button onclick="sayRes(${i})" aria-label="發音">🔊</button>` : ''}
+      </div>
+      ${x.ok ? '' : `<div>${x.type === 'speak' ? '系統聽到' : '你寫'}：${esc(x.given) || '（空白）'} 正確：<b>${esc(x.correct)}</b></div>`}
+    </div>`).join('')}
+    <div class="add"><button class="pri" onclick="stab('exam')">回到出題考試</button></div></div>`;
+}
+function sayRev(i) { if (S.recRev && S.recRev[i]) speakText(S.recRev[i].en, 1); }
+async function viewRec() {
+  $('#sv').innerHTML = '<p class="muted">載入中…</p>';
+  const r = await act('S_records', S.token); if (!r) return;
+  S.recRev = r.review;
+  $('#sv').innerHTML = `<div class="card"><h3>我的複習字（${r.review.length}）</h3>
+      ${r.review.map((x, i) => `<div class="w"><button onclick="sayRev(${i})" aria-label="發音">🔊</button><b>${esc(x.en)}</b><span>${esc(x.zh)}</span><small>錯 ${x.count} 次</small></div>`).join('') || '<span class="muted">目前沒有複習字</span>'}</div>
+    <div class="card"><h3>正式測驗紀錄</h3>
+      ${r.records.map(x => `<div class="row"><span>${esc(x.time)} 新題錯 ${x.newWrong}/${x.newTotal}</span><span>${passBadge(x.passed)}</span></div>`).join('') || '<span class="muted">還沒有紀錄</span>'}</div>`;
+}
+
+/* ================= 老師後台 ================= */
+async function loadTeacher() {
+  S.d = await call('T_list', S.token);
+  if (!S.d.units.find(u => u.id === S.unit)) S.unit = S.d.units[0] ? S.d.units[0].id : null;
+  S.sent = S.unit ? await call('T_sentences', S.token, S.unit) : [];
+  renderTeacher();
+}
+function renderTeacher() {
+  const tab = S.tab || 'words';
+  const tb = [['words', '單元與單字'], ['stu', '學生'], ['exam', '考試'], ['score', '成績'], ['set', '設定']];
+  show(`<div class="top"><h1>老師後台</h1><button onclick="logout()">登出</button></div>
+    <div class="tabs">${tb.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="openTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`
+    + (tab === 'words' ? wordsView() : tab === 'stu' ? studentsView() : tab === 'exam' ? '<div id="ex"></div>' : tab === 'score' ? '<div id="sc"></div>' : settingsView()));
+  if (tab === 'score') renderScore();
+  if (tab === 'exam') renderExam();
+}
+async function openTab(t) {
+  S.tab = t;
+  if (t === 'set') { const r = await act('T_getSettings', S.token); if (r) S.set = r; }
+  if (t === 'score') S.ov = null;
+  renderTeacher();
+}
+async function pickUnit(id) {
+  S.unit = id;
+  S.sent = await call('T_sentences', S.token, id);
+  renderTeacher();
+}
+async function mut(fn, ...a) { const r = await act(fn, S.token, ...a); if (r !== undefined) await loadTeacher(); return r; }
+
+/* ----- 單元與單字 ----- */
+function wordsView() {
+  const d = S.d, u = d.units.find(x => x.id === S.unit);
+  const ws = u ? d.words.filter(w => String(w.unitId) === String(u.id)).sort(byNo) : [];
+  const ss = (S.sent || []).slice(), cnt = {}, wmap = {};
+  ws.forEach(w => wmap[w.id] = w);
+  ss.forEach(s => cnt[s.wordId] = (cnt[s.wordId] || 0) + 1);
+  ss.sort((a, b) => byNo(wmap[a.wordId] || {}, wmap[b.wordId] || {}));
+
+  const right = u ? `
+    <div class="card"><h3>${esc(u.name)}：新增單字</h3>
+      <div class="add">
+        <input id="wno" inputmode="numeric" placeholder="編號(選填)" style="max-width:7em">
+        <input id="en" placeholder="英文">
+        <input id="zh" placeholder="中文">
+        <button class="pri" onclick="addWord()">新增</button>
+      </div>
+      <p class="muted">編號留空會自動接在最後；自填編號會自動依編號排序。</p></div>
+    <div class="card"><h3>一次貼上很多字</h3>
+      <textarea id="bulk" rows="5" placeholder="每行一個（編號可填可不填）：&#10;1 apple 蘋果&#10;2 ice cream 冰淇淋&#10;或從試算表貼三欄：編號[Tab]英文[Tab]中文"></textarea>
+      <p class="muted">有寫編號的會直接使用該編號，沒寫的會自動遞增補號並依編號排列。</p>
+      <div class="add"><button onclick="importWords()">匯入</button></div></div>
+    <div class="card"><h3>單字（${ws.length}）</h3>
+      ${ws.map(w => `<div class="row">
+        <span><small class="muted">${w.no ? w.no + '.' : '未編號'}</small> ${esc(w.en)} <small>${esc(w.zh)}</small>${cnt[w.id] ? ` <small>（例句 ${cnt[w.id]}）</small>` : ''}</span>
+        <span><button onclick="editWordNo('${w.id}','${w.no || ''}')">改編號</button> <button onclick="delWord('${w.id}')">刪</button></span>
+      </div>`).join('') || '<span class="muted">還沒有單字</span>'}</div>
+    <div class="card"><h3>新增例句（句子填空用）</h3>
+      <select id="sw">${ws.map(w => `<option value="${w.id}">${w.no ? w.no + '. ' : ''}${esc(w.en)} ${esc(w.zh)}</option>`).join('')}</select>
+      <div class="add"><input id="se" placeholder="英文句，用 [ ] 框住答案：You can go there by bus or [metro]." oninput="prevSent()"></div>
+      <div class="add"><input id="sz" placeholder="中文句（可不框）：你可以搭公車或[捷運]去那裡。" oninput="prevSent()"></div>
+      <p id="sp" class="muted"></p>
+      <div class="add"><button class="pri" onclick="addSent()">新增例句</button></div></div>
+    <div class="card"><h3>一次貼上很多例句</h3>
+      <p class="muted">每行三欄，用 Tab 隔開：單字（也可以寫這個單元的單字編號）、英文句、中文句。可從 Excel 或試算表直接複製貼上。</p>
+      <textarea id="sbulk" rows="4" placeholder="3&#9;You can go there by bus or [metro].&#9;你可以搭公車或[捷運]去那裡。"></textarea>
+      <div class="add"><button onclick="importSent()">匯入例句</button></div></div>
+    <div class="card"><h3>例句（${ss.length}）</h3>
+      ${ss.map(s => `<div class="row"><span>${wmap[s.wordId] ? (wmap[s.wordId].no ? wmap[s.wordId].no + '. ' : '') + esc(wmap[s.wordId].en) : ''}：${esc(s.en)}<br><small>${esc(s.zh)}</small></span><button onclick="delSent('${s.id}')">刪</button></div>`).join('') || '<span class="muted">還沒有例句</span>'}</div>`
+    : '<div class="card muted">請先在左邊新增單元</div>';
+
+  return `<div class="cols">
+    <div class="card"><h3>單元</h3>
+      ${d.units.map(x => `<div class="row ${x.id === S.unit ? 'sel' : ''}">
+        <a href="#" onclick="pickUnit('${x.id}');return false">${esc(x.name)}${x.hidden ? ' <small>(隱藏)</small>' : ''}</a>
+        <button onclick="togUnit('${x.id}')">${x.hidden ? '顯示' : '隱藏'}</button>
+        <button onclick="delUnit('${x.id}')">刪</button></div>`).join('')}
+      <div class="add"><input id="un" placeholder="新單元名稱"><button onclick="addUnit()">新增</button></div></div>
+    <div>${right}</div></div>`;
+}
+const addUnit = () => mut('T_addUnit', $('#un').value);
+const togUnit = id => mut('T_toggleUnit', id);
+const delUnit = id => confirm('刪除這個單元？') && mut('T_delUnit', id);
+const addWord = () => mut('T_addWord', S.unit, $('#en').value, $('#zh').value, $('#wno').value);
+const delWord = id => mut('T_delWord', id);
+function editWordNo(id, cur) {
+  const n = prompt('輸入新的單字編號（正整數）', cur || '');
+  if (n !== null && n.trim() !== '') mut('T_setWordNo', id, n.trim());
+}
+async function importWords() {
+  const r = await mut('T_import', S.unit, $('#bulk').value); if (!r) return;
+  const range = r.from === r.to ? r.from : `${r.from}–${r.to}`;
+  alert(`新增 ${r.added} 個` + (r.added ? `（編號 ${range}）` : '') + `，重複略過 ${r.dup} 個`
+    + (r.bad.length ? `\n有問題 ${r.bad.length} 行：\n` + r.bad.slice(0, 5).join('\n') : ''));
+}
+function hintWordC(w) {
+  if (!w) return '';
+  let out = w[0];
+  for (let i = 1; i < w.length; i++) {
+    const ch = w[i];
+    if (ch === '-' || ch === "'") out += ch;
+    else out += (i === 1 || out[out.length - 1] === '-' || out[out.length - 1] === "'") ? '_' : ' _';
+  }
+  return out;
+}
+function parseSentC(en, zh) {
+  const a = en.match(/\[[^\[\]]*\]/g) || [];
+  if (!a.length) return { err: '英文句要用 [ ] 框住答案' };
+  const ans = a.map(x => x.slice(1, -1).trim());
+  if (ans.some(x => !x)) return { err: '[ ] 裡面不能是空的' };
+  const z = (zh.match(/\[[^\[\]]*\]/g) || []).length;
+  if (z && z !== a.length) return { err: '中文句的 [ ] 數量要和英文句一樣' };
+  const hint = en.replace(/\[([^\[\]]+)\]/g, (_, inner) =>
+    inner.trim().split(/\s+/).map(hintWordC).join(' ')
+  );
+  return { en: hint, zh: zh.replace(/\[[^\[\]]*\]/g, '______'), ans };
+}
+function prevSent() {
+  const en = $('#se').value.trim(), zh = $('#sz').value.trim();
+  if (!en) { $('#sp').innerHTML = ''; return; }
+  const p = parseSentC(en, zh);
+  $('#sp').innerHTML = p.err ? `<span class="ng">${esc(p.err)}</span>` : `學生會看到：${esc(p.en)}<br>${esc(p.zh)}<br>答案：${esc(p.ans.join('、'))}`;
+}
+const addSent = () => mut('T_addSentence', $('#sw').value, $('#se').value, $('#sz').value);
+const delSent = id => mut('T_delSentence', id);
+async function importSent() {
+  const r = await mut('T_importSentences', S.unit, $('#sbulk').value); if (!r) return;
+  alert(`新增 ${r.added} 句，重複略過 ${r.dup} 句` + (r.bad.length ? `\n有問題 ${r.bad.length} 行：\n` + r.bad.slice(0, 5).join('\n') : ''));
+}
+
+/* ----- 學生管理 ----- */
+function studentsView() {
+  const d = S.d, sp = S.showPin;
+  return `<div class="card"><h3>新增學生</h3>
+      <div class="add"><input id="sn" placeholder="名字（建議用座號或暱稱）"><input id="sp" inputmode="numeric" placeholder="密碼（空白＝自動產生）"><button class="pri" onclick="addStudent()">新增</button></div></div>
+    <div class="card"><div class="top"><h3>學生（${d.students.length}）</h3>
+      <button onclick="S.showPin=!S.showPin;renderTeacher()">${sp ? '隱藏密碼' : '顯示全部密碼'}</button></div>
+      ${d.students.map(s => `<div class="row"><span>${esc(s.name)}${s.active ? '' : ' <small>(已停用)</small>'} <code>${sp ? esc(s.pin) : '••••••'}</code></span>
+        <span><button onclick="editPin('${s.id}')">改密碼</button> <button onclick="togActive('${s.id}')">${s.active ? '停用' : '啟用'}</button> <button onclick="delStudent('${s.id}')">刪</button></span></div>`).join('') || '<span class="muted">還沒有學生</span>'}</div>`;
+}
+const addStudent = () => mut('T_addStudent', $('#sn').value, $('#sp').value);
+const delStudent = id => confirm('刪除這位學生？') && mut('T_delStudent', id);
+function editPin(id) { const p = prompt('新的密碼（4 到 8 個數字）'); if (p) mut('T_setPin', id, p); }
+function togActive(id) { const s = S.d.students.find(x => x.id === id); mut('T_setActive', id, !s.active); }
+
+/* ----- 考試場次 ----- */
+function parseRange(txt) {
+  txt = String(txt || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248))
+    .replace(/[－–—~～至到]/g, '-').replace(/\s*-\s*/g, '-').replace(/[，、;；\s]+/g, ',');
+  const set = new Set(), bad = [];
+  txt.split(',').filter(Boolean).forEach(p => {
+    const m = p.match(/^(\d+)(?:-(\d+))?$/);
+    if (!m) { bad.push(p); return; }
+    let a = Number(m[1]), b = m[2] ? Number(m[2]) : a;
+    if (a > b) [a, b] = [b, a];
+    if (b - a > 1000) { bad.push(p); return; }
+    for (let i = a; i <= b; i++) set.add(i);
+  });
+  return { set: set, bad: bad };
+}
+function xRange() {
+  const r = parseRange($('#xrt').value), u = $('#xru').value;
+  if (!r.set.size && !r.bad.length) return alert('請輸入編號，例如 1-20, 25, 30-35');
+  let n = 0; const hit = new Set();
+  document.querySelectorAll('.xu-' + u).forEach(c => {
+    const no = Number(c.dataset.no);
+    if (r.set.has(no)) { c.checked = true; n++; hit.add(no); }
+  });
+  const miss = [...r.set].filter(x => !hit.has(x));
+  const total = document.querySelectorAll('.xw:checked').length;
+  $('#xrn').textContent = `這次選取 ${n} 個，目前共勾選 ${total} 個`
+    + (miss.length ? `；找不到編號：${miss.slice(0, 10).join('、')}${miss.length > 10 ? '…' : ''}` : '')
+    + (r.bad.length ? `；看不懂：${r.bad.join('、')}` : '');
+}
+function xClear() {
+  document.querySelectorAll('.xw').forEach(c => c.checked = false);
+  $('#xrn').textContent = '';
+}
+function xSel(id) { document.querySelectorAll('.xu-' + id).forEach(c => c.checked = true); }
+
+async function renderExam() {
+  const tok = S.exTok = Math.random();
+  $('#ex').innerHTML = '<p class="muted">載入中…</p>';
+  const list = await act('T_sessList', S.token); if (!list || S.exTok !== tok) return;
+  const d = S.d;
+  const withWords = d.units.filter(u => d.words.some(w => String(w.unitId) === String(u.id)));
+  const picker = withWords.map(u => {
+    const ws = d.words.filter(w => String(w.unitId) === String(u.id)).sort(byNo);
+    return `<div style="margin-bottom:12px"><div class="top"><b>${esc(u.name)}</b><button onclick="xSel('${u.id}')">整課全選</button></div>
+      ${ws.map(w => `<label class="ck"><input type="checkbox" class="xw xu-${u.id}" data-no="${w.no || 0}" value="${w.id}"> <small class="muted">${w.no || ''}</small> ${esc(w.en)} <small>${esc(w.zh)}</small></label>`).join('')}</div>`;
+  }).join('') || '<span class="muted">還沒有單字，請先到「單元與單字」新增</span>';
+  const rangeBox = withWords.length ? `<div class="card" style="background:var(--soft)"><b>用編號快速選取</b>
+      <div class="add"><select id="xru" style="max-width:40%">${withWords.map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+        <input id="xrt" placeholder="例如 1-20, 25, 30-35"><button onclick="xRange()">選取</button></div>
+      <div class="add"><button onclick="xClear()">清除全部勾選</button> <small id="xrn" class="muted"></small></div></div>` : '';
+  $('#ex').innerHTML = `
+    <div class="card"><h3>開新考試</h3>
+      <input id="xn" placeholder="考試名稱，例如：Unit 3 小考">
+      <div class="add"><select id="xm">${modeOpts()}</select></div>
+      <label class="ck"><input type="checkbox" id="xr"> 允許重考（沒勾選＝每人只能考一次）</label>
+      <h3 style="margin-top:12px">選擇考試範圍</h3>${rangeBox}${picker}
+      <div class="add"><button class="pri" onclick="xCreate()">建立考試</button></div></div>
+    <div class="card"><h3>考試場次（${list.length}）</h3>
+      ${list.map(x => `<div class="card" style="margin-bottom:10px">
+        <div class="top"><span><b>${esc(x.name)}</b> <small>【${esc(x.status)}】</small><br>
+          <small>${x.count} 個單字・${MODE_TXT[x.mode] || ''}・${x.retake ? '可重考' : '每人一次'}・已交卷 ${x.done} 人</small></span>
+          <span>${x.status === '未開始' ? `<button class="pri" onclick="xSet('${x.id}','進行中')">開始</button>`
+            : x.status === '進行中' ? `<button onclick="xSet('${x.id}','已結束')">結束</button>`
+            : `<button onclick="xSet('${x.id}','進行中')">重新開放</button>`}
+            <button onclick="xDetail('${x.id}')">進度</button> <button onclick="xDel('${x.id}')">刪</button></span></div>
+        <div id="xd-${x.id}"></div></div>`).join('') || '<span class="muted">還沒有考試</span>'}</div>`;
+}
+async function xCreate() {
+  const ids = [...document.querySelectorAll('.xw:checked')].map(c => c.value);
+  const r = await act('T_sessCreate', S.token, $('#xn').value, ids, $('#xm').value, $('#xr').checked);
+  if (r !== undefined) renderExam();
+}
+async function xSet(id, status) { const r = await act('T_sessStatus', S.token, id, status); if (r !== undefined) renderExam(); }
+async function xDel(id) {
+  if (!confirm('刪除這場考試？已記錄的成績不會被刪除。')) return;
+  const r = await act('T_sessDelete', S.token, id); if (r !== undefined) renderExam();
+}
+async function xDetail(id) {
+  const box = $('#xd-' + id); if (!box) return;
+  if (box.dataset.open) { box.innerHTML = ''; delete box.dataset.open; return; }
+  box.dataset.open = '1'; await xRefresh(id);
+}
+async function xRefresh(id) {
+  const box = $('#xd-' + id); if (!box) return;
+  box.innerHTML = '<small class="muted">載入中…</small>';
+  const r = await act('T_sessDetail', S.token, id); if (!r) { box.innerHTML = ''; return; }
+  const cnt = { done: 0, doing: 0, todo: 0 }; r.students.forEach(s => cnt[s.state]++);
+  const lab = { done: '✅ 已交卷', doing: '✏️ 作答中', todo: '⏳ 尚未開始' };
+  const order = { todo: 0, doing: 1, done: 2 };
+  box.innerHTML = `<div class="top" style="margin-top:8px"><small>已交卷 ${cnt.done}・作答中 ${cnt.doing}・尚未開始 ${cnt.todo}</small><button onclick="xRefresh('${id}')">重新整理</button></div>`
+    + r.students.slice().sort((a, b) => order[a.state] - order[b.state]).map(s =>
+      `<div class="row"><span>${esc(s.name)}</span><span>${lab[s.state]}${s.state === 'done' ? ` 新題錯 ${s.newWrong}/${s.newTotal} ${passBadge(s.passed)}${s.attempts > 1 ? `（考 ${s.attempts} 次）` : ''}` : ''}</span></div>`).join('');
+}
+
+/* ----- 成績與匯出 ----- */
+function scSub(x) { S.sub = x; renderScore(); }
+function goStudent(id) { S.sid = id; S.sub = 'one'; renderScore(); }
+async function renderScore() {
+  const sub = S.sub || 'all', tok = S.scTok = Math.random();
+  const subs = [['all', '全班總覽'], ['one', '個別學生'], ['wrong', '最常寫錯的單字']];
+  $('#sc').innerHTML = `<div class="tabs">${subs.map(s => `<button class="${s[0] === sub ? 'on' : ''}" onclick="scSub('${s[0]}')">${s[1]}</button>`).join('')}</div>
+    <div id="sb"><p class="muted">載入中…</p></div>`;
+  if (sub === 'all') await scAll(tok); else if (sub === 'one') await scOne(tok); else await scWrong(tok);
+}
+async function scAll(tok) {
+  const r = await act('T_scoreOverview', S.token); if (!r || S.scTok !== tok) return;
+  S.ov = r;
+  $('#sb').innerHTML = `<div class="add"><button onclick="doExport('T_exportScores','成績總表.csv')">匯出成績總表</button>
+      <button onclick="doExport('T_exportDetails','作答明細.csv')">匯出作答明細</button></div>
+    <div class="card" style="margin-top:12px"><h3>全班（${r.length}）</h3>
+      ${r.map(s => `<div class="row"><a href="#" onclick="goStudent('${s.id}');return false"><b>${esc(s.name)}</b>${s.active ? '' : ' <small>(已停用)</small>'}</a>
+        <span style="text-align:right"><small>考 ${s.attempts} 次・過關 ${s.passedCount} 次・複習字 ${s.reviewCount}</small>
+        ${s.last ? `<br><small>最近：${esc(s.last.time)} 新題錯 ${s.last.newWrong}/${s.last.newTotal} ${passBadge(s.last.passed)}</small>` : ''}</span></div>`).join('') || '<span class="muted">還沒有學生</span>'}</div>`;
+}
+async function scOne(tok) {
+  if (!S.ov) { const o = await act('T_scoreOverview', S.token); if (!o || S.scTok !== tok) return; S.ov = o; }
+  if (!S.ov.length) { $('#sb').innerHTML = '<span class="muted">還沒有學生</span>'; return; }
+  if (!S.ov.find(s => s.id === S.sid)) S.sid = S.ov[0].id;
+  const recs = await act('T_studentRecords', S.token, S.sid); if (!recs || S.scTok !== tok) return;
+  $('#sb').innerHTML = `<select onchange="S.sid=this.value;renderScore()">${S.ov.map(s => `<option value="${s.id}" ${s.id === S.sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+    <div class="card" style="margin-top:12px"><h3>正式測驗紀錄（${recs.length}）</h3>
+      ${recs.map(x => `<div><div class="row"><span>${esc(x.time)} 新題錯 ${x.newWrong}/${x.newTotal} ${passBadge(x.passed)}</span>
+        <button onclick="togDetail('${x.id}')">明細</button></div><div id="dt-${x.id}"></div></div>`).join('') || '<span class="muted">還沒有紀錄</span>'}</div>`;
+}
+async function togDetail(id) {
+  const box = $('#dt-' + id); if (!box) return;
+  if (box.innerHTML) { box.innerHTML = ''; return; }
+  box.innerHTML = '<small class="muted">載入中…</small>';
+  const d = await act('T_recordDetail', S.token, id); if (!d) { box.innerHTML = ''; return; }
+  box.innerHTML = d.map(x => `<div class="q" style="padding:8px 0 8px 12px"><span class="${x.ok ? 'ok' : 'ng'}">${x.ok ? '✅' : '❌'}</span> <b>${esc(x.en)}</b>
+    <small>${esc(x.zh)} ${esc(x.type)}${x.review ? ' 複習字' : ''}</small>
+    ${x.ok ? '' : `<div>${x.type === '口試' ? '系統聽到' : '學生寫'}：${esc(x.given) || '（空白）'} 正確：<b>${esc(x.correct)}</b></div>`}</div>`).join('');
+}
+async function scWrong(tok) {
+  const r = await act('T_topWrong', S.token); if (!r || S.scTok !== tok) return;
+  $('#sb').innerHTML = `<div class="add"><button onclick="doExport('T_exportWrong','最常寫錯的單字.csv')">匯出</button></div>
+    <div class="card" style="margin-top:12px"><h3>全班累計寫錯最多的單字</h3>
+      ${r.map((x, i) => `<div class="row"><span>${i + 1}. <b>${esc(x.en)}</b> <small>${esc(x.zh)}</small></span><small>錯 ${x.count} 次・${x.people} 人</small></div>`).join('') || '<span class="muted">還沒有錯誤紀錄</span>'}</div>`;
+}
+function download(name, text) {
+  const blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function doExport(fn, name) { const r = await act(fn, S.token); if (r !== undefined) download(name, r); }
+
+/* ----- 設定 ----- */
+function settingsView() {
+  const s = S.set || { passMode: 'max', passMax: 1, examPwSet: false };
+  return `<div class="card"><h3>過關規則</h3>
+      <label class="ck"><input type="radio" name="pm" value="max" ${s.passMode === 'max' ? 'checked' : ''}> 新題最多錯 <input id="pmx" type="number" min="0" value="${s.passMax}" style="width:5em"> 題算過關</label>
+      <label class="ck"><input type="radio" name="pm" value="none" ${s.passMode === 'none' ? 'checked' : ''}> 只顯示分數，不判定過關</label>
+      <div class="add"><button class="pri" onclick="saveRule()">儲存規則</button></div></div>
+    <div class="card"><h3>出題密碼 <small>${s.examPwSet ? '（已設定）' : '（尚未設定，學生無法做正式測驗）'}</small></h3>
+      <div class="add"><input id="xp" inputmode="numeric" placeholder="4 到 6 個數字" autocomplete="off"><button class="pri" onclick="savePw()">儲存</button></div></div>`;
+}
+async function saveRule() {
+  const mode = document.querySelector('input[name=pm]:checked').value;
+  const r = await act('T_saveRule', S.token, mode, $('#pmx').value); if (!r) return;
+  S.set = await call('T_getSettings', S.token); alert('已儲存'); renderTeacher();
+}
+async function savePw() {
+  const r = await act('T_saveExamPw', S.token, $('#xp').value); if (!r) return;
+  S.set = await call('T_getSettings', S.token); alert('已儲存'); renderTeacher();
+}
+
+boot();
+</script>
+</body>
+</html>
