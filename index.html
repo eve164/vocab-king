@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>我是單字王</title>
-  <meta property="og:title" content="我是單字王">
+<meta property="og:title" content="我是單字王">
 <meta property="og:description" content="聽發音、練拼字、開口唸單字，線上互動單字練習平台！">
 <meta property="og:image" content="https://eve164.github.io/vocab-king/icon.png">
 <meta property="og:type" content="website">
@@ -155,6 +155,16 @@
   button.pri:hover:not(:disabled), .tabs button.on:hover:not(:disabled) {
     box-shadow: 0 8px 18px rgba(42, 93, 176, 0.32);
   }
+  button.org {
+    background: linear-gradient(135deg, #FFA94D, var(--orange));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(255, 146, 43, 0.28);
+  }
+  button.org:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+    box-shadow: 0 8px 18px rgba(232, 122, 20, 0.34);
+  }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* 大圓角白色卡片 */
@@ -165,6 +175,10 @@
     padding: 20px;
     margin-bottom: 16px;
     box-shadow: 0 10px 28px rgba(42, 93, 176, 0.08);
+  }
+  .card.oral-banner {
+    background: linear-gradient(125deg, #FFF9F0, #EEF5FF);
+    border-color: #FFD8A8;
   }
 
   .cols { display: grid; grid-template-columns: 248px 1fr; gap: 16px; align-items: start; }
@@ -178,12 +192,13 @@
     padding: 8px 10px;
     border-radius: 12px;
     transition: background-color 0.15s ease;
+    flex-wrap: wrap;
   }
   .row:hover { background: #F8FAFE; }
   .row.sel { background: var(--soft); border: 1px solid #C9DCF9; }
   .row a { color: inherit; text-decoration: none; flex: 1; }
 
-  .add { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .add { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
   .add input, .add select { flex: 1; min-width: 110px; }
 
   .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -196,6 +211,7 @@
     gap: 12px;
     padding: 12px 6px;
     border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
   }
   .w:last-child { border-bottom: none; }
   .w b { min-width: 7em; color: var(--acc); font-size: 17px; }
@@ -269,6 +285,32 @@
     border: 1px solid #FFD8A8;
     margin-left: 6px;
   }
+  .badge.blue {
+    background: var(--soft);
+    color: var(--acc);
+    border-color: #C9DCF9;
+  }
+  .badge.green {
+    background: #EBFBEE;
+    color: var(--green);
+    border-color: #B2F2BB;
+  }
+
+  .stars {
+    font-size: 30px;
+    letter-spacing: 6px;
+    margin: 6px 0 4px;
+    line-height: 1.2;
+  }
+  .oral-tip {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--soft-orange);
+    border: 1px solid #FFD8A8;
+    color: #9A4A00;
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
 
   .ttsbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
   .ttsbar button { background: var(--soft); color: var(--acc); border-color: #C9DCF9; }
@@ -280,6 +322,7 @@
     gap: 10px;
     padding-top: 16px;
     border-top: 1.5px solid var(--line);
+    flex-wrap: wrap;
   }
 
   /* 口試區與校園學生插畫並排 */
@@ -316,7 +359,7 @@
     padding: 14px 22px;
     border-radius: 12px;
     width: 100%;
-    max-width: 340px;
+    max-width: 360px;
     font-weight: 700;
   }
   .rec-btn.pri {
@@ -353,7 +396,7 @@
 <body>
 <div id="app"></div>
 <script>
-/* ===== 把這裡換成你的 GAS 網頁應用程式網址（結尾 /exec） ===== */
+/* ===== 你的 GAS 網頁應用程式網址（結尾 /exec） ===== */
 const GAS_API_URL = 'https://script.google.com/a/macros/smjh.tp.edu.tw/s/AKfycbx2CPDwFc2qGrsck58E3m-07AlbjEvtsWd-uasW840N_05-bOWD27bFsx616BUo2jR2SA/exec';
 
 /* ===== 方案 C 內嵌校園插畫 SVG ===== */
@@ -412,13 +455,21 @@ function speakMatched(targetEn, val) {
   if (val.text && !alts.includes(val.text)) alts.unshift(val.text);
   return alts.find(x => normSpeak(x) === target) || '';
 }
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
-const S = { token: store.get('wk_t'), role: store.get('wk_r'), inQuiz: false, submitting: false, rec: null, recOn: false, recErr: '' };
+const S = { token: store.get('wk_t'), role: store.get('wk_r'), inQuiz: false, submitting: false, rec: null, recOn: false, recErr: '', oral: null, stuScope: null };
 
 window.addEventListener('beforeunload', e => {
   if (S.inQuiz) { e.preventDefault(); e.returnValue = ''; }
@@ -426,6 +477,12 @@ window.addEventListener('beforeunload', e => {
 
 function stopSpeak() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+function clearOralTimers() {
+  if (S.oral) {
+    if (S.oral.coolTimer) { clearTimeout(S.oral.coolTimer); S.oral.coolTimer = null; }
+    if (S.oral.nextTimer) { clearTimeout(S.oral.nextTimer); S.oral.nextTimer = null; }
+  }
 }
 function stopRec() {
   if (S.rec) {
@@ -479,9 +536,9 @@ async function act(fn, ...a) { try { return await call(fn, ...a); } catch (e) { 
 function show(html) { $('#app').innerHTML = '<div class="wrap">' + html + '</div>'; }
 function save(t, r) { S.token = t; S.role = r; store.set('wk_t', t); store.set('wk_r', r); }
 function logout() {
-  if (S.inQuiz && !confirm('正在作答中，登出會清空目前填寫的答案，確定要登出嗎？')) return;
-  stopSpeak(); stopRec();
-  S.inQuiz = false; S.submitting = false;
+  if (S.inQuiz && !confirm('正在作答或口試中，登出會清空目前進度，確定要登出嗎？')) return;
+  stopSpeak(); stopRec(); clearOralTimers();
+  S.inQuiz = false; S.submitting = false; S.oral = null; S.stuScope = null;
   S.token = S.role = null; store.del('wk_t'); store.del('wk_r');
   viewLogin();
 }
@@ -542,13 +599,13 @@ async function teacherLogin() {
 async function loadStudent() {
   S.sd = await call('S_data', S.token);
   S.su = S.sd.units[0] ? S.sd.units[0].id : null; S.q = '';
-  S.inQuiz = false;
+  S.inQuiz = false; S.oral = null;
   renderStudent();
 }
 function stab(t) {
-  if (S.inQuiz && !confirm('正在作答中，切換分頁會清空目前填寫的答案，確定要離開嗎？')) return;
-  stopSpeak(); stopRec();
-  S.inQuiz = false;
+  if (S.inQuiz && !confirm('正在作答或口試中，切換分頁會清空目前進度，確定要離開嗎？')) return;
+  stopSpeak(); stopRec(); clearOralTimers();
+  S.inQuiz = false; S.oral = null;
   S.stab = t;
   renderStudent();
 }
@@ -587,12 +644,32 @@ async function viewExam() {
   const [p, ss] = await Promise.all([act('S_pool', S.token), act('S_sessions', S.token)]);
   if (!p || !ss) return;
   S.pool = p;
+  const revList = p.reviewWords || [];
+  const batchN = Math.min(5, revList.length);
+  const oralCard = revList.length ? `
+    <div class="card oral-banner">
+      <div class="top">
+        <div>
+          <h3 style="margin-bottom:4px">🎙️ 口試消庫存（剩 ${revList.length} 字）</h3>
+          <small>先聽熟 ${batchN} 個複習字，再進無音口試連續唸對 2 次，過關就能幫下次考試減題！</small>
+        </div>
+        <button class="org" onclick="startOralClear(S.pool.reviewWords)">🔥 開始消庫存（${batchN} 字）</button>
+      </div>
+    </div>` : '';
+
+  const revNote = revList.length
+    ? (p.ignoreReview
+      ? `<p class="muted" style="margin-bottom:0">老師已幫你設定「本次暫不自動加考複習字」，你可以先用上方「口試消庫存」慢慢消掉。</p>`
+      : `<p class="muted" style="margin-bottom:0">你有 ${revList.length} 個複習字，考試時會自動加考（可先用上方口試消庫存減題）。</p>`)
+    : '';
+
   $('#sv').innerHTML = `
+    ${oralCard}
     <div class="card"><div class="top"><h3>進行中的考試</h3><button onclick="viewExam()">重新整理</button></div>
-      ${ss.map(x => `<div class="row"><span><b>${esc(x.name)}</b><br><small>${x.count} 個單字・${MODE_TXT[x.mode] || ''}</small></span>
+      ${ss.map(x => `<div class="row"><span><b>${esc(x.name)}</b>${x.customScope ? '<span class="badge blue">老師個別範圍</span>' : ''}<br><small>${x.count} 個單字・${MODE_TXT[x.mode] || ''}</small></span>
         ${x.canTake ? `<button class="pri" onclick="startSession('${x.id}')">${x.done ? '再考一次' : '開始考試'}</button>` : '<span class="ok">✅ 已完成</span>'}</div>`).join('')
         || '<span class="muted">目前沒有進行中的考試。老師開始考試後，按「重新整理」就會出現。</span>'}
-      ${p.review.length ? `<p class="muted" style="margin-bottom:0">你有 ${p.review.length} 個複習字，考試時會自動加考。</p>` : ''}</div>
+      ${revNote}</div>
     <div class="card"><h3>隨機練習（不記成績）</h3>
       ${p.units.map(u => `<label class="ck"><input type="checkbox" class="pu" value="${u.id}"> ${esc(u.name)}（${u.words.length}）</label>`).join('') || '<span class="muted">老師還沒有開放單元</span>'}
       <div class="add"><select id="pc"><option value="5">5 題</option><option value="10">10 題</option></select><select id="pm">${modeOpts()}</select></div>
@@ -623,11 +700,13 @@ function unlockView(next) {
 }
 function pickView() {
   const p = S.pool;
+  const preSet = new Set(p.customIds || []);
   $('#sv').innerHTML = `<div class="card"><h3>選擇要考的單字</h3>
+    ${preSet.size ? `<p class="muted">已自動預選老師為你設定的 ${preSet.size} 個個別範圍單字，可視需要調整。</p>` : ''}
     ${p.units.map(u => `<div style="margin-bottom:14px"><div class="top"><b>${esc(u.name)}</b><button onclick="selUnit('${u.id}')">整課全選</button></div>
-      ${u.words.slice().sort(byNo).map(w => `<label class="ck"><input type="checkbox" class="fw u-${u.id}" value="${w.id}"> <small class="muted">${w.no || ''}</small> ${esc(w.en)} <small>${esc(w.zh)}</small></label>`).join('')}</div>`).join('')}
+      ${u.words.slice().sort(byNo).map(w => `<label class="ck"><input type="checkbox" class="fw u-${u.id}" value="${w.id}" ${preSet.has(w.id) ? 'checked' : ''}> <small class="muted">${w.no || ''}</small> ${esc(w.en)} <small>${esc(w.zh)}</small></label>`).join('')}</div>`).join('')}
     <div class="add"><select id="fm">${modeOpts()}</select></div>
-    <p class="muted">你目前的複習字（${p.review.length} 個）會自動加考，排在最後，不計入過關。</p>
+    <p class="muted">${p.ignoreReview ? '老師已設定暫不自動加考其他累積複習字。' : `你目前的複習字（${p.review.length} 個）會自動加考，排在最後，不計入過關。`}</p>
     <div class="add"><button class="pri" onclick="startFormal()">開始考試</button> <button onclick="renderStudent()">取消</button></div></div>`;
 }
 function selUnit(id) { document.querySelectorAll('.u-' + id).forEach(c => c.checked = true); }
@@ -639,9 +718,389 @@ async function startFormal() {
   if (r) runQuiz({ qs: r.qs, kind: 'formal', mode: mode });
 }
 
+/* ================= 學生端：方案 B 防作弊口試消庫存 ================= */
+function startOralClear(list) {
+  if (!list || !list.length) return alert('目前沒有需要消庫存的複習字！');
+  stopSpeak(); stopRec(); clearOralTimers();
+  const batch = list.slice(0, 5);
+  S.oral = {
+    phase: 'warmup',
+    batch: batch,
+    queue: [],
+    idx: 0,
+    curSpoken: [],
+    passed: [],
+    skipped: [],
+    cooling: false,
+    busy: false,
+    coolTimer: null,
+    nextTimer: null,
+    feedback: '',
+    feedbackType: ''
+  };
+  S.inQuiz = true;
+  S.recErr = '';
+  renderOralWarmup();
+}
+function sayOralWarmup(i, rate) {
+  if (S.oral && S.oral.phase === 'warmup' && S.oral.batch[i]) {
+    speakText(S.oral.batch[i].en, rate || 1);
+  }
+}
+function exitOralClear() {
+  stopSpeak(); stopRec(); clearOralTimers();
+  S.inQuiz = false; S.oral = null;
+  renderStudent();
+}
+function renderOralWarmup() {
+  const o = S.oral;
+  if (!o) return;
+  $('#sv').innerHTML = `<div class="card">
+    <div class="top">
+      <h3>🔊 步驟 1/2：先聽熟發音（本回合 ${o.batch.length} 字）</h3>
+      <span class="badge blue">暖身練習・不可錄音</span>
+    </div>
+    <div class="oral-tip">先反覆聽熟這 ${o.batch.length} 個字的發音。按下「開始無音口試」後，<b>所有發音按鈕會消失</b>，題目也會隨機打亂，每字唸對 2 次即可消滅！</div>
+    ${o.batch.map((w, i) => `<div class="w">
+      <button type="button" onclick="sayOralWarmup(${i},1)">🔊 聽發音</button>
+      <button type="button" onclick="sayOralWarmup(${i},0.72)">🐢 慢速</button>
+      <b>${esc(w.en)}</b>
+      <span>${esc(w.zh)}</span>
+      <small class="muted">錯 ${w.count} 次</small>
+    </div>`).join('')}
+    <div class="qfoot" style="margin-top:14px">
+      <button onclick="exitOralClear()">返回</button>
+      <button class="org" onclick="beginOralTest()">🔥 我聽熟了，開始無音口試闖關 →</button>
+    </div>
+  </div>`;
+}
+function beginOralTest() {
+  const o = S.oral;
+  if (!o) return;
+  stopSpeak(); stopRec(); clearOralTimers();
+  o.phase = 'test';
+  o.queue = shuffleArr(o.batch);
+  o.idx = 0;
+  o.curSpoken = [];
+  o.passed = [];
+  o.skipped = [];
+  o.busy = false;
+  o.cooling = true;
+  o.feedback = '';
+  o.feedbackType = '';
+  S.recErr = '';
+  renderOralTest();
+  // 防作弊：強制切音後鎖定 1 秒才開放麥克風，避免喇叭尾音被收錄
+  o.coolTimer = setTimeout(() => {
+    if (S.oral === o && o.phase === 'test') {
+      o.cooling = false;
+      renderOralTestStatus('');
+    }
+  }, 1000);
+}
+function oralBackWarmup() {
+  const o = S.oral;
+  if (!o) return;
+  if ((o.passed.length > 0 || o.curSpoken.length > 0) &&
+      !confirm('返回暖身重聽會將本回合的星星全部歸零並重新洗牌，確定要返回嗎？')) return;
+  stopSpeak(); stopRec(); clearOralTimers();
+  o.phase = 'warmup';
+  o.passed = []; o.skipped = []; o.curSpoken = []; o.busy = false; o.cooling = false;
+  S.recErr = '';
+  renderOralWarmup();
+}
+function oralSkipWord() {
+  const o = S.oral;
+  if (!o || o.busy) return;
+  stopSpeak(); stopRec(); clearOralTimers();
+  o.skipped.push(o.queue[o.idx]);
+  oralAdvance();
+}
+function oralAdvance() {
+  const o = S.oral;
+  if (!o) return;
+  o.idx++;
+  o.curSpoken = [];
+  o.feedback = '';
+  o.feedbackType = '';
+  S.recErr = '';
+  if (o.idx >= o.queue.length) {
+    finishOralRound();
+  } else {
+    renderOralTest();
+  }
+}
+function renderOralTest() {
+  const o = S.oral;
+  if (!o || o.phase !== 'test') return;
+  const q = o.queue[o.idx];
+  const pct = Math.round(((o.idx + 1) / o.queue.length) * 100);
+  const stars = o.curSpoken.length >= 2 ? '⭐⭐' : (o.curSpoken.length === 1 ? '⭐☆' : '☆☆');
+
+  $('#sv').innerHTML = `<div class="card">
+    <div class="top">
+      <h3>🎙️ 步驟 2/2：無音口試闖關</h3>
+      <small>第 ${o.idx + 1} / ${o.queue.length} 字・已消滅 ${o.passed.length} 字</small>
+    </div>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="qstage">
+      <div class="muted">本回合隨機出題<span class="badge">無發音模式</span><span class="badge green">唸對 2 次消滅</span></div>
+      <div class="stars" id="oralStars" aria-label="過關星星">${stars}</div>
+      <div class="speak-layout">
+        <div class="speak-main">
+          <div class="qword">${esc(q.en)}</div>
+          <div class="qzh">${esc(q.zh)}</div>
+          <div class="rec-wrap">
+            <button type="button" id="oralRecBtn" class="rec-btn pri" onclick="toggleOralRec()">🎙️ 開始錄音唸出單字</button>
+            <div id="oralRecBox" class="rec-box"></div>
+          </div>
+        </div>
+        <div class="speak-art">
+          ${SVG_STUDENT}
+          <small class="muted">唸錯不會扣分！連續唸對 2 次就能幫下次考試減題。</small>
+        </div>
+      </div>
+    </div>
+    <div class="qfoot">
+      <button onclick="oralBackWarmup()">↩️ 退出回暖身重聽</button>
+      <button onclick="oralSkipWord()">⏭️ 先略過這字</button>
+    </div>
+  </div>`;
+  renderOralTestStatus('');
+}
+function renderOralTestStatus(interim) {
+  const o = S.oral;
+  const btn = $('#oralRecBtn'), box = $('#oralRecBox'), stEl = $('#oralStars');
+  if (!o || o.phase !== 'test' || !btn || !box) return;
+
+  if (stEl) stEl.textContent = o.curSpoken.length >= 2 ? '⭐⭐' : (o.curSpoken.length === 1 ? '⭐☆' : '☆☆');
+
+  if (!SpeechRec) {
+    btn.disabled = true;
+    btn.className = 'rec-btn';
+    btn.textContent = '此瀏覽器不支援語音辨識';
+    box.className = 'rec-box err';
+    box.innerHTML = '請改用 <b>Chrome</b>、<b>Edge</b> 或 <b>iPhone／iPad Safari</b> 開啟本網站進行口試。';
+    return;
+  }
+  if (o.cooling) {
+    btn.disabled = true;
+    btn.className = 'rec-btn';
+    btn.textContent = '⏳ 切斷背景音中，請稍候 1 秒…';
+    box.className = 'rec-box';
+    box.innerHTML = '正在準備麥克風，請稍候 1 秒即可開始唸出單字。';
+    return;
+  }
+  if (o.busy) {
+    btn.disabled = true;
+    btn.className = 'rec-btn pri';
+    btn.textContent = '✅ 消滅成功！準備下一字…';
+    box.className = 'rec-box okbox';
+    box.innerHTML = o.feedback || '🎉 唸對 2 次！成功消滅這個字！';
+    return;
+  }
+
+  btn.disabled = false;
+  if (S.recOn) {
+    btn.className = 'rec-btn live';
+    btn.textContent = '⏹️ 停止錄音（正在聆聽…）';
+    box.className = 'rec-box';
+    box.innerHTML = interim ? `🔴 正在聆聽… 聽到：<b>${esc(interim)}</b>` : '🔴 正在聆聽… 請靠近麥克風清楚唸出單字';
+    return;
+  }
+
+  btn.className = 'rec-btn pri';
+  btn.textContent = o.curSpoken.length === 1 ? '🎙️ 再唸一次確認（第 2 次）' : '🎙️ 開始錄音唸出單字';
+
+  if (S.recErr) {
+    box.className = 'rec-box err';
+    box.innerHTML = esc(S.recErr);
+  } else if (o.feedback) {
+    box.className = 'rec-box ' + (o.feedbackType || '');
+    box.innerHTML = o.feedback;
+  } else {
+    box.className = 'rec-box';
+    box.innerHTML = '按下上方錄音鍵，清楚唸出這個單字（連續唸對 2 次就過關）。';
+  }
+}
+function handleOralRecognized(alts) {
+  const o = S.oral;
+  if (!o || o.phase !== 'test' || o.busy) return;
+  const q = o.queue[o.idx];
+  const hit = alts.find(x => normSpeak(x) === normSpeak(q.en));
+  if (hit) {
+    o.curSpoken.push(alts.slice(0, 10));
+    if (o.curSpoken.length === 1) {
+      o.feedbackType = 'okbox';
+      o.feedback = `⭐ 第 1 次發音正確（聽到：<b>${esc(hit)}</b>）！請再按一次錄音唸第 2 次確認。`;
+      renderOralTestStatus('');
+    } else {
+      o.passed.push({ wid: q.wid, en: q.en, zh: q.zh, spoken: o.curSpoken.slice(0, 2) });
+      o.busy = true;
+      o.feedbackType = 'okbox';
+      o.feedback = `🎉 唸對 2 次！成功消滅「<b>${esc(q.en)}</b>」，準備進入下一題…`;
+      renderOralTestStatus('');
+      o.nextTimer = setTimeout(() => {
+        if (S.oral === o) { o.busy = false; oralAdvance(); }
+      }, 850);
+    }
+  } else {
+    o.feedbackType = '';
+    o.feedback = `系統聽到：<b>${esc(alts[0])}</b>（還差一點點，不會扣分，靠近麥克風再唸一次！）`;
+    renderOralTestStatus('');
+  }
+}
+function toggleOralRec() {
+  const o = S.oral;
+  if (!o || o.phase !== 'test' || o.cooling || o.busy || !SpeechRec) return;
+  if (S.recOn) {
+    try { S.rec.stop(); } catch (e) { stopRec(); renderOralTestStatus(''); }
+    return;
+  }
+  stopSpeak(); stopRec();
+  S.recErr = '';
+
+  const curIdx = o.idx;
+  const rec = new SpeechRec();
+  rec.lang = 'en-US';
+  rec.interimResults = true;
+  rec.maxAlternatives = 5;
+  rec.continuous = false;
+
+  let lastInterim = '';
+  let handled = false;
+
+  rec.onresult = e => {
+    const alts = [];
+    let interim = '';
+    let gotFinal = false;
+    if (e.results.length === 1 && e.results[0].isFinal) {
+      gotFinal = true;
+      for (let k = 0; k < e.results[0].length; k++) {
+        const tr = e.results[0][k].transcript.trim();
+        if (tr && !alts.includes(tr)) alts.push(tr);
+      }
+    } else {
+      let fin = '';
+      for (let k = 0; k < e.results.length; k++) {
+        const tr = e.results[k][0].transcript.trim();
+        if (e.results[k].isFinal) { gotFinal = true; fin += (fin ? ' ' : '') + tr; }
+        else interim += (interim ? ' ' : '') + tr;
+      }
+      if (fin) alts.push(fin);
+    }
+    if (interim) lastInterim = interim;
+    if (gotFinal && alts.length && !handled && S.oral === o && o.idx === curIdx) {
+      handled = true;
+      S.recOn = false;
+      handleOralRecognized(alts);
+    } else {
+      renderOralTestStatus(interim);
+    }
+  };
+
+  rec.onerror = e => {
+    const code = e && e.error ? e.error : '';
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      S.recErr = '麥克風權限被封鎖：請在瀏覽器設定中允許麥克風權限後重試。';
+    } else if (code === 'no-speech') {
+      S.recErr = '沒有偵測到聲音，請靠近麥克風再按一次錄音。';
+    } else if (code === 'audio-capture') {
+      S.recErr = '找不到可用的麥克風，請確認裝置已接上麥克風。';
+    } else if (code === 'network') {
+      S.recErr = '語音辨識需要穩定的網路連線，請稍後再試。';
+    } else if (code && code !== 'aborted') {
+      S.recErr = '錄音發生錯誤（' + code + '），請再試一次。';
+    }
+    S.recOn = false;
+    renderOralTestStatus('');
+  };
+
+  rec.onend = () => {
+    S.recOn = false;
+    S.rec = null;
+    if (!handled && lastInterim && S.oral === o && o.idx === curIdx) {
+      handled = true;
+      handleOralRecognized([lastInterim]);
+      return;
+    }
+    renderOralTestStatus('');
+  };
+
+  S.rec = rec;
+  S.recOn = true;
+  renderOralTestStatus('');
+  try {
+    rec.start();
+  } catch (err) {
+    S.recOn = false;
+    S.recErr = '無法啟動麥克風：' + (err.message || err);
+    renderOralTestStatus('');
+  }
+}
+async function finishOralRound() {
+  const o = S.oral;
+  if (!o) return;
+  stopSpeak(); stopRec(); clearOralTimers();
+  if (!o.passed.length) {
+    S.inQuiz = false;
+    $('#sv').innerHTML = `<div class="card">
+      <h3>本回合結束</h3>
+      <p class="muted">這次還沒有集滿 2 顆星的單字，沒關係，<b>不會增加錯誤次數</b>！可以回暖身頁再聽熟一點。</p>
+      <div class="add">
+        <button class="org" onclick="oralRetryWarmup()">🔊 回暖身再練一次</button>
+        <button onclick="exitOralClear()">回到主畫面</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  $('#sv').innerHTML = `<div class="card"><p class="muted" style="margin:0">正在為你從複習字清單消庫存…</p></div>`;
+  try {
+    const payload = o.passed.map(x => ({ wid: x.wid, spoken: x.spoken }));
+    const r = await call('S_clearReviewOral', S.token, payload);
+    S.inQuiz = false;
+    S.oral = null;
+    $('#sv').innerHTML = `<div class="card oral-banner">
+      <h3>🎉 成功消滅 ${r.removedCount} 個複習字！</h3>
+      <p>太棒了！<b>下次考試少考 ${r.removedCount} 題</b>${r.remainCount > 0 ? `，目前還剩 ${r.remainCount} 個複習字。` : '，你的複習字庫存已經全部清空囉！'}</p>
+      ${(r.removedWords || []).map(w => `<div class="w"><span class="ok">✅</span><b>${esc(w.en)}</b><span>${esc(w.zh)}</span></div>`).join('')}
+      <div class="add" style="margin-top:16px">
+        ${r.remainCount > 0 ? `<button class="org" onclick="oralNextBatch()">🔥 繼續消下一批（剩 ${r.remainCount} 字）</button>` : ''}
+        <button class="pri" onclick="stab('exam')">回到出題考試</button>
+      </div>
+    </div>`;
+  } catch (err) {
+    $('#sv').innerHTML = `<div class="card">
+      <h3>送出消庫存失敗</h3>
+      <p class="ng">${esc(err.message)}</p>
+      <p class="muted">你剛才唸對的 ${o.passed.length} 個字還在畫面上，按下方按鈕即可重新送出。</p>
+      <div class="add">
+        <button class="pri" onclick="finishOralRound()">🔄 重新送出</button>
+        <button onclick="exitOralClear()">取消返回</button>
+      </div>
+    </div>`;
+  }
+}
+function oralRetryWarmup() {
+  if (!S.oral) return;
+  S.oral.phase = 'warmup';
+  S.oral.passed = []; S.oral.skipped = []; S.oral.curSpoken = [];
+  S.inQuiz = true;
+  renderOralWarmup();
+}
+async function oralNextBatch() {
+  $('#sv').innerHTML = '<div class="card"><p class="muted" style="margin:0">載入下一批複習字…</p></div>';
+  const p = await act('S_pool', S.token);
+  if (!p) return;
+  S.pool = p;
+  if (p.reviewWords && p.reviewWords.length) startOralClear(p.reviewWords);
+  else stab('exam');
+}
+
 /* ----- 單題測驗、發音與口試錄音 ----- */
 function runQuiz(c) {
-  stopSpeak(); stopRec();
+  stopSpeak(); stopRec(); clearOralTimers();
   c.idx = 0;
   c.vals = c.qs.map(q => q.type === 'sentence' ? Array(q.n).fill('') : (q.type === 'speak' ? { text: '', alts: [] } : ''));
   S.quiz = c;
@@ -1001,7 +1460,11 @@ async function viewRec() {
   $('#sv').innerHTML = '<div class="card"><p class="muted" style="margin:0">載入中…</p></div>';
   const r = await act('S_records', S.token); if (!r) return;
   S.recRev = r.review;
-  $('#sv').innerHTML = `<div class="card"><h3>我的複習字（${r.review.length}）</h3>
+  $('#sv').innerHTML = `<div class="card">
+      <div class="top">
+        <h3>我的複習字（${r.review.length}）</h3>
+        ${r.review.length ? `<button class="org" onclick="startOralClear(S.recRev)">🎙️ 口試消庫存</button>` : ''}
+      </div>
       ${r.review.map((x, i) => `<div class="w"><button onclick="sayRev(${i})" aria-label="發音">🔊</button><b>${esc(x.en)}</b><span>${esc(x.zh)}</span><small>錯 ${x.count} 次</small></div>`).join('') || '<span class="muted">目前沒有複習字</span>'}</div>
     <div class="card"><h3>正式測驗紀錄</h3>
       ${r.records.map(x => `<div class="row"><span>${esc(x.time)} 新題錯 ${x.newWrong}/${x.newTotal}</span><span>${passBadge(x.passed)}</span></div>`).join('') || '<span class="muted">還沒有紀錄</span>'}</div>`;
@@ -1022,12 +1485,13 @@ function renderTeacher() {
       <button class="ghost" onclick="logout()">登出</button>
     </div>
     <div class="tabs">${tb.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="openTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`
-    + (tab === 'words' ? wordsView() : tab === 'stu' ? studentsView() : tab === 'exam' ? '<div id="ex"></div>' : tab === 'score' ? '<div id="sc"></div>' : settingsView()));
+    + (tab === 'words' ? wordsView() : tab === 'stu' ? (S.stuScope ? studentScopeView() : studentsView()) : tab === 'exam' ? '<div id="ex"></div>' : tab === 'score' ? '<div id="sc"></div>' : settingsView()));
   if (tab === 'score') renderScore();
   if (tab === 'exam') renderExam();
 }
 async function openTab(t) {
   S.tab = t;
+  if (t !== 'stu') S.stuScope = null;
   if (t === 'set') { const r = await act('T_getSettings', S.token); if (r) S.set = r; }
   if (t === 'score') S.ov = null;
   renderTeacher();
@@ -1139,20 +1603,152 @@ async function importSent() {
   alert(`新增 ${r.added} 句，重複略過 ${r.dup} 句` + (r.bad.length ? `\n有問題 ${r.bad.length} 行：\n` + r.bad.slice(0, 5).join('\n') : ''));
 }
 
-/* ----- 學生管理 ----- */
+/* ----- 學生管理與考前個別範圍 ----- */
 function studentsView() {
   const d = S.d, sp = S.showPin;
   return `<div class="card"><h3>新增學生</h3>
       <div class="add"><input id="sn" placeholder="名字（建議用座號或暱稱）"><input id="sp" inputmode="numeric" placeholder="密碼（空白＝自動產生）"><button class="pri" onclick="addStudent()">新增</button></div></div>
     <div class="card"><div class="top"><h3>學生（${d.students.length}）</h3>
       <button onclick="S.showPin=!S.showPin;renderTeacher()">${sp ? '隱藏密碼' : '顯示全部密碼'}</button></div>
-      ${d.students.map(s => `<div class="row"><span>${esc(s.name)}${s.active ? '' : ' <small>(已停用)</small>'} <code>${sp ? esc(s.pin) : '••••••'}</code></span>
-        <span><button onclick="editPin('${s.id}')">改密碼</button> <button onclick="togActive('${s.id}')">${s.active ? '停用' : '啟用'}</button> <button onclick="delStudent('${s.id}')">刪</button></span></div>`).join('') || '<span class="muted">還沒有學生</span>'}</div>`;
+      <p class="muted" style="margin:4px 0 10px">考前可點「🎯 考試範圍」替個別學生縮減考題或暫停自動加考複習字；沒設定的學生照全班場次考。</p>
+      ${d.students.map(s => {
+        const customN = (s.examWordIds || []).length;
+        const badges = (customN ? `<span class="badge blue">🎯 自訂 ${customN} 字</span>` : '')
+          + (s.ignoreReview ? `<span class="badge green">不加考複習字</span>` : '')
+          + (s.reviewCount ? ` <small class="muted">複習字 ${s.reviewCount}</small>` : '');
+        return `<div class="row">
+          <span><b>${esc(s.name)}</b>${s.active ? '' : ' <small>(已停用)</small>'} <code>${sp ? esc(s.pin) : '••••••'}</code>${badges}</span>
+          <span><button class="pri" onclick="openStuScope('${s.id}')">🎯 考試範圍</button> <button onclick="editPin('${s.id}')">改密碼</button> <button onclick="togActive('${s.id}')">${s.active ? '停用' : '啟用'}</button> <button onclick="delStudent('${s.id}')">刪</button></span>
+        </div>`;
+      }).join('') || '<span class="muted">還沒有學生</span>'}</div>`;
 }
 const addStudent = () => mut('T_addStudent', $('#sn').value, $('#sp').value);
 const delStudent = id => confirm('刪除這位學生？') && mut('T_delStudent', id);
 function editPin(id) { const p = prompt('新的密碼（4 到 8 個數字）'); if (p) mut('T_setPin', id, p); }
 function togActive(id) { const s = S.d.students.find(x => x.id === id); mut('T_setActive', id, !s.active); }
+
+async function openStuScope(sid) {
+  const r = await act('T_getStudentScope', S.token, sid);
+  if (!r) return;
+  S.stuScope = r;
+  renderTeacher();
+}
+function closeStuScope() {
+  S.stuScope = null;
+  renderTeacher();
+}
+function studentScopeView() {
+  const sc = S.stuScope, d = S.d;
+  const selSet = new Set(sc.examWordIds || []);
+  const withWords = d.units.filter(u => d.words.some(w => String(w.unitId) === String(u.id)));
+  const rangeBox = withWords.length ? `<div class="card" style="background:var(--soft);box-shadow:none"><b>用編號快速選取</b>
+      <div class="add"><select id="sru" style="max-width:40%">${withWords.map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+        <input id="srt" placeholder="例如 1-10, 15"><button onclick="scRange()">選取</button></div>
+      <div class="add"><button onclick="scClear()">清除全部勾選</button> <small id="srn" class="muted"></small></div></div>` : '';
+  const picker = withWords.map(u => {
+    const ws = d.words.filter(w => String(w.unitId) === String(u.id)).sort(byNo);
+    return `<div style="margin-bottom:12px"><div class="top"><b>${esc(u.name)}</b><button onclick="scSelUnit('${u.id}')">整課全選</button></div>
+      ${ws.map(w => `<label class="ck"><input type="checkbox" class="scw scu-${u.id}" data-no="${w.no || 0}" value="${w.id}" ${selSet.has(w.id) ? 'checked' : ''} onchange="scUpdateCnt()"> <small class="muted">${w.no || ''}</small> ${esc(w.en)} <small>${esc(w.zh)}</small></label>`).join('')}</div>`;
+  }).join('') || '<span class="muted">還沒有單字</span>';
+
+  return `
+    <div class="card">
+      <div class="top">
+        <h3>🎯 個別考試範圍：${esc(sc.name)}</h3>
+        <button onclick="closeStuScope()">← 返回學生列表</button>
+      </div>
+      <p class="muted" id="scCntTxt">目前勾選：<b>${selSet.size}</b> 個單字${selSet.size ? '（考試場次將改考這批單字）' : '（0 個＝跟隨全班考試範圍）'}</p>
+      <label class="ck"><input type="checkbox" id="scIgn" ${sc.ignoreReview ? 'checked' : ''}> <b>考試時暫不自動加考其他累積複習字</b>（避免題數暴增打擊信心）</label>
+      <div class="add">
+        <button class="pri" onclick="saveStuScope()">💾 儲存設定</button>
+        <button onclick="resetStuScope()">恢復全班預設</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top">
+        <h3>該生累積複習字（${sc.reviews.length}）</h3>
+        ${sc.reviews.length ? `<span>
+          <button onclick="scPickReviews(5)">挑前 5 字加入考題</button>
+          <button onclick="scDropReviews([])">🗑️ 清空全部複習字</button>
+        </span>` : ''}
+      </div>
+      ${sc.reviews.map(r => `<div class="row">
+        <span><b>${esc(r.en)}</b> <small>${esc(r.zh)}・錯 ${r.count} 次</small></span>
+        <span>
+          <button onclick="scCheckOne('${r.wid}')">加入考題</button>
+          <button onclick="scDropReviews(['${r.wid}'])">免考移除</button>
+        </span>
+      </div>`).join('') || '<span class="muted">目前沒有累積複習字</span>'}
+    </div>
+    <div class="card">
+      <h3>勾選本次要考的單字</h3>
+      ${rangeBox}${picker}
+      <div class="add"><button class="pri" onclick="saveStuScope()">💾 儲存設定</button></div>
+    </div>`;
+}
+function scUpdateCnt() {
+  const n = document.querySelectorAll('.scw:checked').length;
+  const el = $('#scCntTxt');
+  if (el) el.innerHTML = `目前勾選：<b>${n}</b> 個單字${n ? '（考試場次將改考這批單字）' : '（0 個＝跟隨全班考試範圍）'}`;
+}
+function scRange() {
+  const r = parseRange($('#srt').value), u = $('#sru').value;
+  if (!r.set.size && !r.bad.length) return alert('請輸入編號，例如 1-10, 15');
+  let n = 0; const hit = new Set();
+  document.querySelectorAll('.scu-' + u).forEach(c => {
+    const no = Number(c.dataset.no);
+    if (r.set.has(no)) { c.checked = true; n++; hit.add(no); }
+  });
+  scUpdateCnt();
+  const miss = [...r.set].filter(x => !hit.has(x));
+  $('#srn').textContent = `這次選取 ${n} 個` + (miss.length ? `；找不到編號：${miss.slice(0, 10).join('、')}` : '');
+}
+function scClear() { document.querySelectorAll('.scw').forEach(c => c.checked = false); scUpdateCnt(); }
+function scSelUnit(id) { document.querySelectorAll('.scu-' + id).forEach(c => c.checked = true); scUpdateCnt(); }
+function scCheckOne(wid) {
+  const cb = document.querySelector(`.scw[value="${wid}"]`);
+  if (cb) { cb.checked = true; scUpdateCnt(); }
+}
+function scPickReviews(limit) {
+  if (!S.stuScope) return;
+  S.stuScope.reviews.slice(0, limit).forEach(r => scCheckOne(r.wid));
+  alert(`已將前 ${Math.min(limit, S.stuScope.reviews.length)} 個累積複習字勾選加入考題，記得按「💾 儲存設定」。`);
+}
+async function scDropReviews(wids) {
+  if (!S.stuScope) return;
+  const msg = wids.length ? '確定要將這個複習字從該生清單移除嗎？' : `確定要一次清空 ${S.stuScope.name} 的全部 ${S.stuScope.reviews.length} 個複習字嗎？`;
+  if (!confirm(msg)) return;
+  const r = await act('T_dropStudentReviews', S.token, S.stuScope.id, wids);
+  if (!r) return;
+  S.stuScope.reviews = r.reviews;
+  // 保留畫面上已勾選的單字與開關狀態
+  S.stuScope.examWordIds = [...document.querySelectorAll('.scw:checked')].map(c => c.value);
+  const ign = $('#scIgn');
+  if (ign) S.stuScope.ignoreReview = ign.checked;
+  S.d = await call('T_list', S.token);
+  renderTeacher();
+}
+async function saveStuScope() {
+  if (!S.stuScope) return;
+  const ids = [...document.querySelectorAll('.scw:checked')].map(c => c.value);
+  const ign = $('#scIgn') ? $('#scIgn').checked : false;
+  const r = await act('T_setStudentScope', S.token, S.stuScope.id, ids, ign);
+  if (!r) return;
+  alert(ids.length
+    ? `已儲存！${S.stuScope.name} 接下來將改考這 ${ids.length} 個單字` + (ign ? '（且暫不加考其他複習字）' : '')
+    : `已儲存！${S.stuScope.name} 目前跟隨全班考試範圍` + (ign ? '（暫不加考複習字）' : ''));
+  S.stuScope = null;
+  await loadTeacher();
+}
+async function resetStuScope() {
+  if (!S.stuScope) return;
+  if (!confirm(`確定要讓 ${S.stuScope.name} 恢復全班預設考試範圍（並恢復自動加考複習字）嗎？`)) return;
+  const r = await act('T_setStudentScope', S.token, S.stuScope.id, [], false);
+  if (!r) return;
+  alert(`已恢復 ${S.stuScope.name} 為全班預設範圍`);
+  S.stuScope = null;
+  await loadTeacher();
+}
 
 /* ----- 考試場次 ----- */
 function parseRange(txt) {
