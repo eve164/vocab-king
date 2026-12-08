@@ -2,72 +2,347 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>我是單字王</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#2a5db0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="單字王">
 <style>
-  :root { --ink:#1d2127; --muted:#6b7280; --line:#e5e7eb; --acc:#2a5db0; --soft:#eaf1fb; --bg:#fff; }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink:#e7e9ec; --muted:#939aa6; --line:#2d323a; --acc:#8fb2ea; --soft:#1d2635; --bg:#181b20; }
+  /* ===== 方案 C：清爽校園插畫風（Clean Campus Illustration） ===== */
+  :root {
+    --ink: #1E293B;
+    --muted: #5C6B82;
+    --line: #DCE7F7;
+    --acc: #2A5DB0;
+    --sky: #3B82F6;
+    --orange: #FF922B;
+    --orange-dark: #E87A14;
+    --green: #26704A;
+    --red: #C92A2A;
+    --soft: #EEF4FD;
+    --soft-orange: #FFF4E6;
+    --bg: #F3F7FD;
+    --card: #FFFFFF;
   }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.7 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif; }
-  .wrap { max-width:900px; margin:0 auto; padding:20px 16px 80px; }
-  h1 { font-size:24px; margin:8px 0 16px; }
-  h3 { margin:0 0 10px; font-size:16px; }
-  input, textarea, select { font:inherit; color:inherit; background:var(--bg); padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:100%; }
-  button { font:inherit; color:inherit; background:var(--bg); padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
-  button.pri, .tabs button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
-  button:disabled { opacity:.55; cursor:not-allowed; }
-  @media (prefers-color-scheme: dark) { button.pri, .tabs button.on { color:#101318; } }
-  .card { border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
-  .cols { display:grid; grid-template-columns:240px 1fr; gap:16px; align-items:start; }
-  @media (max-width:700px) { .cols { grid-template-columns:1fr; } }
-  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; }
-  .row.sel { background:var(--soft); }
-  .row a { color:inherit; text-decoration:none; flex:1; }
-  .add { display:flex; gap:8px; margin-top:10px; }
-  .add input, .add select { flex:1; min-width:0; }
-  .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .muted, small { color:var(--muted); }
-  .w { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
-  .w b { min-width:7em; } .w span { color:var(--muted); }
-  .q { border-bottom:1px solid var(--line); padding:14px 0; }
-  .ok { color:#26704a; } .ng { color:#c0392b; }
-  .blank { width:10em; display:inline-block; margin:8px 8px 0 0; }
-  label.ck { display:flex; gap:8px; align-items:center; padding:4px 0; }
-  label.ck input { width:auto; }
-  code { background:var(--soft); padding:1px 6px; border-radius:5px; }
 
-  .prog { height:6px; background:var(--line); border-radius:99px; overflow:hidden; margin:10px 0 12px; }
-  .prog > i { display:block; height:100%; background:var(--acc); transition:width .2s; }
-  .qnav { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
-  .qdot { min-width:34px; height:34px; padding:0 8px; font-size:14px; border-radius:8px; }
-  .qdot.done { background:var(--soft); border-color:var(--acc); }
-  .qdot.cur { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:700; }
-  @media (prefers-color-scheme: dark) { .qdot.cur { color:#101318; } }
-  .qstage { padding:12px 0 18px; }
-  .qprompt { font-size:21px; font-weight:600; line-height:1.6; margin:10px 0 6px; }
-  .qword { font-size:34px; font-weight:700; letter-spacing:.5px; margin:10px 0 4px; }
-  .qzh { font-size:17px; color:var(--muted); margin-bottom:14px; }
-  .qstage input.a { font-size:18px; padding:10px 12px; }
-  .badge { display:inline-block; font-size:13px; padding:2px 8px; border-radius:99px; background:var(--soft); color:var(--acc); margin-left:6px; }
-  .ttsbar { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 14px; }
-  .qfoot { display:flex; justify-content:space-between; align-items:center; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-  .rec-wrap { margin-top:12px; }
-  .rec-btn { font-size:18px; padding:12px 20px; border-radius:12px; width:100%; max-width:320px; font-weight:600; }
-  .rec-btn.live { background:#c0392b; border-color:#c0392b; color:#fff; animation:pulse 1.2s infinite; }
-  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.68; } }
-  .rec-box { margin-top:12px; padding:12px 14px; border-radius:10px; background:var(--soft); font-size:15px; }
-  .rec-box.err { background:rgba(192,57,43,.1); color:#c0392b; }
-  .rec-box.okbox { background:rgba(38,112,74,.12); color:#26704a; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 10% 8%, rgba(59, 130, 246, 0.14), transparent 36%),
+      radial-gradient(circle at 90% 12%, rgba(255, 146, 43, 0.16), transparent 34%),
+      var(--bg);
+    color: var(--ink);
+    font: 16px/1.7 "PingFang TC", "Microsoft JhengHei", "Inter", "Ubuntu", system-ui, sans-serif;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 88px; }
+
+  h1 {
+    font-size: 24px;
+    margin: 4px 0 12px;
+    color: var(--acc);
+    text-shadow: 0 2px 6px rgba(42, 93, 176, 0.14);
+  }
+  h3 { margin: 0 0 12px; font-size: 17px; color: var(--acc); }
+
+  /* 校園頂部導覽橫幅 */
+  .campus-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    margin-bottom: 18px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--sky), var(--acc));
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(42, 93, 176, 0.22);
+  }
+  .campus-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .campus-brand h1 {
+    margin: 0;
+    font-size: 22px;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(16, 36, 78, 0.28);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .campus-sub { font-size: 12px; opacity: 0.9; display: block; line-height: 1.3; }
+  .campus-nav button.ghost {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+    padding: 6px 14px;
+  }
+  .campus-nav button.ghost:hover {
+    background: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 4px 12px rgba(16, 36, 78, 0.18);
+  }
+
+  /* 登入與學習提示插畫橫幅 */
+  .campus-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    border-radius: 24px;
+    background: linear-gradient(120deg, rgba(59, 130, 246, 0.13), rgba(255, 146, 43, 0.16));
+    border: 1.5px solid var(--line);
+    box-shadow: 0 8px 22px rgba(42, 93, 176, 0.08);
+  }
+  .campus-hero h1 { margin: 0 0 4px; font-size: 24px; }
+  .campus-hero p { margin: 0; font-size: 14px; color: var(--muted); }
+  .campus-hero svg { flex-shrink: 0; }
+
+  /* 輸入框、下拉與多行文字 */
+  input, textarea, select {
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: #fff;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    width: 100%;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  }
+
+  /* 按鈕統一 12px 圓角與立體回饋 */
+  button {
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    background: #fff;
+    padding: 8px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #B8CEF0;
+    box-shadow: 0 6px 14px rgba(42, 93, 176, 0.13);
+  }
+  button:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+  button.pri, .tabs button.on {
+    background: linear-gradient(135deg, var(--sky), var(--acc));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(42, 93, 176, 0.24);
+  }
+  button.pri:hover:not(:disabled), .tabs button.on:hover:not(:disabled) {
+    box-shadow: 0 8px 18px rgba(42, 93, 176, 0.32);
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* 大圓角白色卡片 */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(42, 93, 176, 0.08);
+  }
+
+  .cols { display: grid; grid-template-columns: 248px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    transition: background-color 0.15s ease;
+  }
+  .row:hover { background: #F8FAFE; }
+  .row.sel { background: var(--soft); border: 1px solid #C9DCF9; }
+  .row a { color: inherit; text-decoration: none; flex: 1; }
+
+  .add { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .add input, .add select { flex: 1; min-width: 110px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .muted, small { color: var(--muted); }
+
+  .w {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .w:last-child { border-bottom: none; }
+  .w b { min-width: 7em; color: var(--acc); font-size: 17px; }
+  .w span { color: var(--muted); }
+
+  .q { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  .q:last-child { border-bottom: none; }
+  .ok { color: var(--green); font-weight: 600; }
+  .ng { color: var(--red); font-weight: 600; }
+
+  .blank { width: 10em; display: inline-block; margin: 8px 8px 0 0; }
+  label.ck { display: flex; gap: 8px; align-items: center; padding: 5px 0; cursor: pointer; }
+  label.ck input { width: auto; accent-color: var(--acc); }
+  code {
+    background: var(--soft);
+    color: var(--acc);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  /* 測驗進度與題號導覽 */
+  .prog {
+    height: 10px;
+    background: var(--soft);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 12px 0 14px;
+    border: 1px solid var(--line);
+  }
+  .prog > i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--sky), var(--orange));
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+
+  .qnav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .qdot { min-width: 38px; height: 38px; padding: 0 10px; font-size: 14px; border-radius: 12px; }
+  .qdot.done { background: #EBFBEE; border-color: #8CE99A; color: var(--green); }
+  .qdot.cur {
+    background: linear-gradient(135deg, var(--sky), var(--acc));
+    border-color: transparent;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(42, 93, 176, 0.28);
+  }
+
+  .qstage { padding: 12px 0 20px; }
+  .qprompt { font-size: 21px; font-weight: 700; line-height: 1.6; margin: 10px 0 6px; color: var(--ink); }
+  .qword {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    margin: 10px 0 4px;
+    color: var(--acc);
+    text-shadow: 0 3px 8px rgba(42, 93, 176, 0.16);
+  }
+  .qzh { font-size: 17px; color: var(--muted); margin-bottom: 16px; }
+  .qstage input.a { font-size: 18px; padding: 12px 14px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--soft-orange);
+    color: var(--orange-dark);
+    border: 1px solid #FFD8A8;
+    margin-left: 6px;
+  }
+
+  .ttsbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+  .ttsbar button { background: var(--soft); color: var(--acc); border-color: #C9DCF9; }
+
+  .qfoot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--line);
+  }
+
+  /* 口試區與校園學生插畫並排 */
+  .speak-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .speak-main { flex: 1; min-width: 0; }
+  .speak-art {
+    flex-shrink: 0;
+    text-align: center;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #F0F6FF, #FFF6EB);
+    border: 1.5px solid var(--line);
+    width: 170px;
+  }
+  .speak-art small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; }
+  @media (max-width: 640px) {
+    .speak-layout { flex-direction: column; align-items: stretch; }
+    .speak-art { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 14px; }
+    .speak-art svg { width: 58px; height: 58px; flex-shrink: 0; }
+    .speak-art small { margin-top: 0; }
+    .campus-hero { padding: 14px 16px; }
+    .qword { font-size: 32px; }
+  }
+
+  /* 活力橘口試錄音鍵 */
+  .rec-wrap { margin-top: 12px; }
+  .rec-btn {
+    font-size: 18px;
+    padding: 14px 22px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 340px;
+    font-weight: 700;
+  }
+  .rec-btn.pri {
+    background: linear-gradient(135deg, #FFA94D, var(--orange));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(255, 146, 43, 0.34);
+  }
+  .rec-btn.pri:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+    box-shadow: 0 10px 22px rgba(232, 122, 20, 0.38);
+  }
+  .rec-btn.live {
+    background: linear-gradient(135deg, #FA5252, var(--red));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(201, 42, 42, 0.32);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+  .rec-box {
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    background: var(--soft);
+    border: 1px solid #C9DCF9;
+    font-size: 15px;
+  }
+  .rec-box.err { background: #FFF5F5; border-color: #FFC9C9; color: var(--red); }
+  .rec-box.okbox { background: #EBFBEE; border-color: #B2F2BB; color: var(--green); }
 </style>
 </head>
 <body>
@@ -75,6 +350,31 @@
 <script>
 /* ===== 把這裡換成你的 GAS 網頁應用程式網址（結尾 /exec） ===== */
 const GAS_API_URL = 'https://script.google.com/a/macros/smjh.tp.edu.tw/s/AKfycbx2CPDwFc2qGrsck58E3m-07AlbjEvtsWd-uasW840N_05-bOWD27bFsx616BUo2jR2SA/exec';
+
+/* ===== 方案 C 內嵌校園插畫 SVG ===== */
+const SVG_CROWN = `<svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+  <rect width="48" height="48" rx="14" fill="rgba(255,255,255,0.2)"/>
+  <path d="M10 31L13 17L20 23L24 13L28 23L35 17L38 31H10Z" fill="#FFD43B" stroke="#FF922B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="11" y="33" width="26" height="4" rx="2" fill="#FFF4E6"/>
+  <circle cx="24" cy="12" r="2.2" fill="#FFF"/>
+</svg>`;
+
+const SVG_STUDENT = `<svg width="78" height="72" viewBox="0 0 88 80" fill="none" role="img" aria-label="戴耳機與皇冠的學生插畫">
+  <circle cx="44" cy="44" r="32" fill="#FFFFFF" stroke="#DCE7F7" stroke-width="2"/>
+  <path d="M31 14L36 21L44 11L52 21L57 14L54 25H34L31 14Z" fill="#FF922B" stroke="#E87A14" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M26 45C26 33 62 33 62 45" stroke="#2A5DB0" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="21" y="42" width="7" height="14" rx="3.5" fill="#3B82F6"/>
+  <rect x="60" y="42" width="7" height="14" rx="3.5" fill="#3B82F6"/>
+  <circle cx="44" cy="48" r="16" fill="#FFE8CC" stroke="#2A5DB0" stroke-width="2.2"/>
+  <path d="M30 43C33 35 55 35 58 43C54 40 34 40 30 43Z" fill="#2A5DB0"/>
+  <circle cx="38.5" cy="48" r="2" fill="#1E293B"/>
+  <circle cx="49.5" cy="48" r="2" fill="#1E293B"/>
+  <circle cx="34.5" cy="52" r="2.3" fill="#FFA94D" opacity="0.55"/>
+  <circle cx="53.5" cy="52" r="2.3" fill="#FFA94D" opacity="0.55"/>
+  <path d="M39.5 54.5C41.8 57.2 46.2 57.2 48.5 54.5" stroke="#26704A" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="15" cy="24" r="3" fill="#FFD43B"/>
+  <circle cx="74" cy="28" r="2.5" fill="#3B82F6"/>
+</svg>`;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -191,7 +491,13 @@ async function boot() {
 
 /* ================= 登入 ================= */
 function viewLogin() {
-  show(`<h1>我是單字王</h1>
+  show(`<div class="campus-hero">
+      <div>
+        <h1>我是單字王</h1>
+        <p>聽發音、練拼字、開口唸單字，一步步累積你的單字皇冠！</p>
+      </div>
+      ${SVG_STUDENT}
+    </div>
     <div class="card"><h3>學生登入</h3>
       <input id="pin" inputmode="numeric" autocomplete="off" placeholder="輸入老師給你的密碼">
       <div class="add"><button class="pri" onclick="studentLogin()">登入</button></div></div>
@@ -205,12 +511,14 @@ async function studentLogin() {
 async function viewTeacherLogin() {
   const b = await act('bootstrap'); if (b === undefined) return;
   if (!b.teacherSet) {
-    show(`<h1>第一次設定</h1><div class="card"><h3>設定老師密碼（至少 8 個字）</h3>
+    show(`<div class="campus-nav"><div class="campus-brand">${SVG_CROWN}<div><h1>第一次設定</h1><span class="campus-sub">我是單字王・教師端</span></div></div></div>
+      <div class="card"><h3>設定老師密碼（至少 8 個字）</h3>
       <input id="p1" type="password" placeholder="老師密碼">
       <div class="add"><input id="p2" type="password" placeholder="再輸入一次"></div>
       <div class="add"><button class="pri" onclick="teacherSetup()">完成設定</button> <button onclick="viewLogin()">返回</button></div></div>`);
   } else {
-    show(`<h1>老師登入</h1><div class="card"><input id="p1" type="password" placeholder="老師密碼">
+    show(`<div class="campus-nav"><div class="campus-brand">${SVG_CROWN}<div><h1>老師登入</h1><span class="campus-sub">我是單字王・教師管理後台</span></div></div></div>
+      <div class="card"><input id="p1" type="password" placeholder="老師密碼">
       <div class="add"><button class="pri" onclick="teacherLogin()">登入</button> <button onclick="viewLogin()">返回</button></div></div>`);
     $('#p1').addEventListener('keydown', e => { if (e.key === 'Enter') teacherLogin(); });
   }
@@ -241,16 +549,22 @@ function stab(t) {
 }
 function renderStudent() {
   const d = S.sd, tab = S.stab || 'learn';
-  const tabs = [['learn', '背單字'], ['exam', '出題考試'], ['rec', '我的紀錄']];
-  show(`<div class="top"><h1>${esc(d.name)}</h1><button onclick="logout()">登出</button></div>
+  const tabs = [['learn', '📖 背單字'], ['exam', '✏️ 出題考試'], ['rec', '🏆 我的紀錄']];
+  show(`<div class="campus-nav">
+      <div class="campus-brand">${SVG_CROWN}<div><h1>${esc(d.name)}</h1><span class="campus-sub">我是單字王・校園挑戰站</span></div></div>
+      <button class="ghost" onclick="logout()">登出</button>
+    </div>
     <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="stab('${t[0]}')">${t[1]}</button>`).join('')}</div>
     <div id="sv"></div>`);
   ({ learn: viewLearn, exam: viewExam, rec: viewRec })[tab]();
 }
 function viewLearn() {
   const d = S.sd;
-  $('#sv').innerHTML = `<div class="tabs">${d.units.map(x => `<button class="${x.id === S.su ? 'on' : ''}" onclick="S.su='${x.id}';renderStudent()">${esc(x.name)}</button>`).join('') || '<span class="muted">老師還沒有開放單元</span>'}</div>
-    <input id="q" placeholder="搜尋單字、中文或編號" value="${esc(S.q || '')}" oninput="S.q=this.value;renderWords()"><div id="wl"></div>`;
+  $('#sv').innerHTML = `<div class="card">
+    <div class="tabs">${d.units.map(x => `<button class="${x.id === S.su ? 'on' : ''}" onclick="S.su='${x.id}';renderStudent()">${esc(x.name)}</button>`).join('') || '<span class="muted">老師還沒有開放單元</span>'}</div>
+    <input id="q" placeholder="🔍 搜尋單字、中文或編號" value="${esc(S.q || '')}" oninput="S.q=this.value;renderWords()">
+    <div id="wl" style="margin-top:8px"></div>
+  </div>`;
   renderWords();
 }
 function renderWords() {
@@ -258,12 +572,13 @@ function renderWords() {
   const list = u ? u.words.slice().sort(byNo) : [];
   S.cur = list.filter(w => !q || w.en.toLowerCase().includes(q) || w.zh.includes(q) || String(w.no) === q);
   $('#wl').innerHTML = S.cur.map((w, i) =>
-    `<div class="w"><button onclick="say(${i})" aria-label="發音">🔊</button><small class="muted" style="min-width:2em">${w.no || ''}</small><b>${esc(w.en)}</b><span>${esc(w.zh)}</span></div>`).join('');
+    `<div class="w"><button onclick="say(${i})" aria-label="發音">🔊</button><small class="muted" style="min-width:2em">${w.no || ''}</small><b>${esc(w.en)}</b><span>${esc(w.zh)}</span></div>`).join('')
+    || '<p class="muted" style="margin:14px 0 4px">找不到符合的單字</p>';
 }
 function say(i) { if (S.cur && S.cur[i]) speakText(S.cur[i].en, 1); }
 
 async function viewExam() {
-  $('#sv').innerHTML = '<p class="muted">載入中…</p>';
+  $('#sv').innerHTML = '<div class="card"><p class="muted" style="margin:0">載入中…</p></div>';
   const [p, ss] = await Promise.all([act('S_pool', S.token), act('S_sessions', S.token)]);
   if (!p || !ss) return;
   S.pool = p;
@@ -272,7 +587,7 @@ async function viewExam() {
       ${ss.map(x => `<div class="row"><span><b>${esc(x.name)}</b><br><small>${x.count} 個單字・${MODE_TXT[x.mode] || ''}</small></span>
         ${x.canTake ? `<button class="pri" onclick="startSession('${x.id}')">${x.done ? '再考一次' : '開始考試'}</button>` : '<span class="ok">✅ 已完成</span>'}</div>`).join('')
         || '<span class="muted">目前沒有進行中的考試。老師開始考試後，按「重新整理」就會出現。</span>'}
-      ${p.review.length ? `<p class="muted">你有 ${p.review.length} 個複習字，考試時會自動加考。</p>` : ''}</div>
+      ${p.review.length ? `<p class="muted" style="margin-bottom:0">你有 ${p.review.length} 個複習字，考試時會自動加考。</p>` : ''}</div>
     <div class="card"><h3>隨機練習（不記成績）</h3>
       ${p.units.map(u => `<label class="ck"><input type="checkbox" class="pu" value="${u.id}"> ${esc(u.name)}（${u.words.length}）</label>`).join('') || '<span class="muted">老師還沒有開放單元</span>'}
       <div class="add"><select id="pc"><option value="5">5 題</option><option value="10">10 題</option></select><select id="pm">${modeOpts()}</select></div>
@@ -511,12 +826,20 @@ function renderQuizPage() {
 
   let body = '';
   if (q.type === 'speak') {
-    body = `<div class="qword">${esc(q.en)}</div>
-      <div class="qzh">${esc(q.zh)}</div>
-      <div class="rec-wrap">
-        <button type="button" id="recBtn" class="rec-btn pri" onclick="toggleRec()">🎙️ 開始錄音唸出單字</button>
-        <div id="recBox" class="rec-box"></div>
-      </div>`;
+    body = `<div class="speak-layout">
+      <div class="speak-main">
+        <div class="qword">${esc(q.en)}</div>
+        <div class="qzh">${esc(q.zh)}</div>
+        <div class="rec-wrap">
+          <button type="button" id="recBtn" class="rec-btn pri" onclick="toggleRec()">🎙️ 開始錄音唸出單字</button>
+          <div id="recBox" class="rec-box"></div>
+        </div>
+      </div>
+      <div class="speak-art">
+        ${SVG_STUDENT}
+        <small class="muted">靠近麥克風清楚唸出單字，過關拿皇冠！</small>
+      </div>
+    </div>`;
   } else if (q.type === 'sentence') {
     body = `<div class="qprompt">${esc(q.en)}</div>
       <div class="qzh">${esc(q.zh)}</div>
@@ -670,7 +993,7 @@ function showResult(r, formal) {
 }
 function sayRev(i) { if (S.recRev && S.recRev[i]) speakText(S.recRev[i].en, 1); }
 async function viewRec() {
-  $('#sv').innerHTML = '<p class="muted">載入中…</p>';
+  $('#sv').innerHTML = '<div class="card"><p class="muted" style="margin:0">載入中…</p></div>';
   const r = await act('S_records', S.token); if (!r) return;
   S.recRev = r.review;
   $('#sv').innerHTML = `<div class="card"><h3>我的複習字（${r.review.length}）</h3>
@@ -689,7 +1012,10 @@ async function loadTeacher() {
 function renderTeacher() {
   const tab = S.tab || 'words';
   const tb = [['words', '單元與單字'], ['stu', '學生'], ['exam', '考試'], ['score', '成績'], ['set', '設定']];
-  show(`<div class="top"><h1>老師後台</h1><button onclick="logout()">登出</button></div>
+  show(`<div class="campus-nav">
+      <div class="campus-brand">${SVG_CROWN}<div><h1>老師後台</h1><span class="campus-sub">我是單字王・教學管理中心</span></div></div>
+      <button class="ghost" onclick="logout()">登出</button>
+    </div>
     <div class="tabs">${tb.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="openTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`
     + (tab === 'words' ? wordsView() : tab === 'stu' ? studentsView() : tab === 'exam' ? '<div id="ex"></div>' : tab === 'score' ? '<div id="sc"></div>' : settingsView()));
   if (tab === 'score') renderScore();
@@ -860,7 +1186,7 @@ function xSel(id) { document.querySelectorAll('.xu-' + id).forEach(c => c.checke
 
 async function renderExam() {
   const tok = S.exTok = Math.random();
-  $('#ex').innerHTML = '<p class="muted">載入中…</p>';
+  $('#ex').innerHTML = '<div class="card"><p class="muted" style="margin:0">載入中…</p></div>';
   const list = await act('T_sessList', S.token); if (!list || S.exTok !== tok) return;
   const d = S.d;
   const withWords = d.units.filter(u => d.words.some(w => String(w.unitId) === String(u.id)));
@@ -869,7 +1195,7 @@ async function renderExam() {
     return `<div style="margin-bottom:12px"><div class="top"><b>${esc(u.name)}</b><button onclick="xSel('${u.id}')">整課全選</button></div>
       ${ws.map(w => `<label class="ck"><input type="checkbox" class="xw xu-${u.id}" data-no="${w.no || 0}" value="${w.id}"> <small class="muted">${w.no || ''}</small> ${esc(w.en)} <small>${esc(w.zh)}</small></label>`).join('')}</div>`;
   }).join('') || '<span class="muted">還沒有單字，請先到「單元與單字」新增</span>';
-  const rangeBox = withWords.length ? `<div class="card" style="background:var(--soft)"><b>用編號快速選取</b>
+  const rangeBox = withWords.length ? `<div class="card" style="background:var(--soft);box-shadow:none"><b>用編號快速選取</b>
       <div class="add"><select id="xru" style="max-width:40%">${withWords.map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
         <input id="xrt" placeholder="例如 1-20, 25, 30-35"><button onclick="xRange()">選取</button></div>
       <div class="add"><button onclick="xClear()">清除全部勾選</button> <small id="xrn" class="muted"></small></div></div>` : '';
@@ -881,7 +1207,7 @@ async function renderExam() {
       <h3 style="margin-top:12px">選擇考試範圍</h3>${rangeBox}${picker}
       <div class="add"><button class="pri" onclick="xCreate()">建立考試</button></div></div>
     <div class="card"><h3>考試場次（${list.length}）</h3>
-      ${list.map(x => `<div class="card" style="margin-bottom:10px">
+      ${list.map(x => `<div class="card" style="margin-bottom:10px;box-shadow:none">
         <div class="top"><span><b>${esc(x.name)}</b> <small>【${esc(x.status)}】</small><br>
           <small>${x.count} 個單字・${MODE_TXT[x.mode] || ''}・${x.retake ? '可重考' : '每人一次'}・已交卷 ${x.done} 人</small></span>
           <span>${x.status === '未開始' ? `<button class="pri" onclick="xSet('${x.id}','進行中')">開始</button>`
@@ -924,7 +1250,7 @@ async function renderScore() {
   const sub = S.sub || 'all', tok = S.scTok = Math.random();
   const subs = [['all', '全班總覽'], ['one', '個別學生'], ['wrong', '最常寫錯的單字']];
   $('#sc').innerHTML = `<div class="tabs">${subs.map(s => `<button class="${s[0] === sub ? 'on' : ''}" onclick="scSub('${s[0]}')">${s[1]}</button>`).join('')}</div>
-    <div id="sb"><p class="muted">載入中…</p></div>`;
+    <div id="sb"><div class="card"><p class="muted" style="margin:0">載入中…</p></div></div>`;
   if (sub === 'all') await scAll(tok); else if (sub === 'one') await scOne(tok); else await scWrong(tok);
 }
 async function scAll(tok) {
@@ -939,7 +1265,7 @@ async function scAll(tok) {
 }
 async function scOne(tok) {
   if (!S.ov) { const o = await act('T_scoreOverview', S.token); if (!o || S.scTok !== tok) return; S.ov = o; }
-  if (!S.ov.length) { $('#sb').innerHTML = '<span class="muted">還沒有學生</span>'; return; }
+  if (!S.ov.length) { $('#sb').innerHTML = '<div class="card"><span class="muted">還沒有學生</span></div>'; return; }
   if (!S.ov.find(s => s.id === S.sid)) S.sid = S.ov[0].id;
   const recs = await act('T_studentRecords', S.token, S.sid); if (!recs || S.scTok !== tok) return;
   $('#sb').innerHTML = `<select onchange="S.sid=this.value;renderScore()">${S.ov.map(s => `<option value="${s.id}" ${s.id === S.sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
