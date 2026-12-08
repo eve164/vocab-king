@@ -2,9 +2,15 @@
   "name": "我是單字王",
   "short_name": "單字王",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#F3F7FD",
   "theme_color": "#2a5db0",
-  "orientation": "portrait-primary"
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
